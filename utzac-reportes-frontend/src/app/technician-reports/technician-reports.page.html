@@ -1,0 +1,96 @@
+<!-- Header grande estilo "collapse" cuando se hace scroll -->
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tecnico"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mis reportes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+
+  <!-- Pull to refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Barra de búsqueda -->
+  <ion-searchbar placeholder="Buscar por folio o descripción" [debounce]="300"></ion-searchbar>
+
+  <!-- Filtro rápido por estado (subvista, no pantalla nueva) -->
+  <ion-segment [(ngModel)]="selectedFilter" scrollable="true" class="ion-padding-horizontal">
+    <ion-segment-button value="todos">
+      <ion-label>Todos</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="pendientes">
+      <ion-label>Pendientes</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="proceso">
+      <ion-label>En proceso</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="resueltos">
+      <ion-label>Resueltos</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Indicador de carga -->
+  <div class="loading-state" *ngIf="isLoading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p class="text-muted">Cargando tus reportes...</p>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div class="error-state" *ngIf="errorMessage && !isLoading">
+    <ion-icon name="alert-circle-outline" class="error-state__icon"></ion-icon>
+    <p>{{ errorMessage }}</p>
+    <ion-button fill="outline" size="small" (click)="loadReports()">
+      Reintentar
+    </ion-button>
+  </div>
+
+  <!-- Listado de reportes -->
+  <div class="reports-list" *ngIf="!isLoading && !errorMessage">
+    <ion-card *ngFor="let report of filteredReports" class="report-card" [ngClass]="getStatusCardClass(report.estado)"
+      button="true" (click)="goToDetail(report.documentId)">
+      <ion-card-header>
+        <div class="report-card__top-row">
+          <ion-card-subtitle>{{ report.folio }}</ion-card-subtitle>
+          <ion-badge [color]="getStatusColor(report.estado)">
+            {{ getStatusLabel(report.estado) }}
+          </ion-badge>
+        </div>
+        <ion-card-title class="report-card__title">
+          <ion-icon [name]="getAssetIcon(report.tipo_activo)" class="report-card__asset-icon"></ion-icon>
+          {{ report.descripcion_falla }}
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="report-card__meta">
+          <span class="report-card__meta-item" *ngIf="report.edificio">
+            <ion-icon name="business-outline"></ion-icon>
+            {{ report.edificio?.nombre || report.edificio?.clave }}
+          </span>
+          <span class="report-card__meta-item">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ report.fecha_hora | date: 'dd MMM yyyy, HH:mm' }}
+          </span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Estado vacío (se muestra solo si no hay reportes con ese filtro) -->
+    <div class="empty-state" *ngIf="filteredReports.length === 0">
+      <ion-icon name="document-text-outline" class="empty-state__icon"></ion-icon>
+      <h3>Aún no tienes reportes</h3>
+      <p class="text-muted">
+        Cuando levantes un reporte de falla, aparecerá aquí.
+      </p>
+    </div>
+  </div>
+
+
+
+</ion-content>

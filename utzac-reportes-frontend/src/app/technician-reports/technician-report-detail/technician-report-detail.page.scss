@@ -1,0 +1,203 @@
+.loading-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--app-spacing-xl) var(--app-spacing-lg);
+
+  ion-spinner {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.error-state__icon {
+  font-size: 48px;
+  color: var(--ion-color-danger);
+  margin-bottom: var(--app-spacing-sm);
+}
+
+.detail-content {
+  padding:
+    0 var(--app-spacing-md) calc(var(--app-spacing-xl) + env(safe-area-inset-bottom));
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--app-spacing-md);
+}
+
+.detail-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  margin-top: var(--app-spacing-sm);
+
+  ion-icon {
+    color: var(--ion-color-primary);
+    flex-shrink: 0;
+  }
+}
+
+.detail-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ion-color-medium);
+  margin-top: 4px;
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+ion-card.surface-elevated {
+  margin: var(--app-spacing-md) 0;
+  box-shadow: none;
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 0;
+  }
+}
+
+.validation-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  ion-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+.validation-pending {
+  p {
+    margin-top: 0;
+    margin-bottom: var(--app-spacing-md);
+  }
+
+
+}
+
+// --------------------------------------------
+// FORMULARIO DE ATENCIÓN TÉCNICA
+// --------------------------------------------
+.technical-form {
+  display: grid;
+  gap: var(--app-spacing-md);
+}
+
+.technical-textarea {
+  width: 100%;
+
+  --background: transparent;
+  --color: var(--ion-text-color);
+  --placeholder-color: var(--ion-color-medium);
+  --highlight-color-focused:
+    var(--ion-color-primary);
+  --border-radius: var(--app-radius-sm);
+}
+
+.technical-form__note {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+// --------------------------------------------
+// FOOTER — CAMBIO DE ESTADO
+// --------------------------------------------
+.detail-footer {
+  background: var(--ion-background-color);
+
+  ion-toolbar {
+    --background: var(--ion-background-color);
+    --border-color: var(--ion-border-color);
+    --border-width: 1px 0 0 0;
+
+    --padding-start: var(--app-spacing-md);
+    --padding-end: var(--app-spacing-md);
+    --padding-top: var(--app-spacing-sm);
+    --padding-bottom: var(--app-spacing-sm);
+  }
+}
+
+// --------------------------------------------
+// BOTÓN — MANTENER PRESIONADO
+// --------------------------------------------
+.hold-confirm-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hold-confirm-progress {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  background: var(--ion-color-primary);
+  opacity: 0.32;
+
+  transform: scaleX(0);
+  transform-origin: left center;
+
+  transition: none;
+  pointer-events: none;
+}
+
+.hold-confirm-wrap.holding {
+  .hold-confirm-progress {
+    transform: scaleX(1);
+
+    transition:
+      transform var(--hold-duration, 1800ms) linear;
+  }
+}
+
+.hold-confirm-btn {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+
+  --background: transparent;
+  --background-hover: transparent;
+  --background-focused: transparent;
+  --background-activated: transparent;
+
+  --color: var(--ion-color-primary);
+  --border-color: var(--ion-color-primary);
+  --border-style: solid;
+  --border-width: 2px;
+  --box-shadow: none;
+
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  ion-spinner {
+    width: 20px;
+    height: 20px;
+  }
+}

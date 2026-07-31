@@ -1,0 +1,13 @@
+{
+  "kind": "collectionType",
+  "collectionName": "tipos_solicitud",
+  "info": {
+    "singularName": "tipo-solicitud",
+    "pluralName": "tipo-solicitudes",
+    "displayName": "Tipo de Solicitud"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "nombre": { "type": "string", "required": true, "unique": true }
+  }
+}

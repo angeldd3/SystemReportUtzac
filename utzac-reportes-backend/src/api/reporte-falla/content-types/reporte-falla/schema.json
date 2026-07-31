@@ -1,0 +1,93 @@
+{
+  "kind": "collectionType",
+  "collectionName": "reportes_falla",
+  "info": {
+    "singularName": "reporte-falla",
+    "pluralName": "reporte-fallas",
+    "displayName": "Reporte de Falla"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "folio": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "fecha_hora": {
+      "type": "datetime",
+      "required": true
+    },
+    "reportante": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "edificio": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::edificio.edificio"
+    },
+    "departamento": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::departamento.departamento"
+    },
+    "tipo_activo": {
+      "type": "enumeration",
+      "enum": [
+        "Instalaciones",
+        "Mobiliario",
+        "Equipo"
+      ],
+      "required": true
+    },
+    "especificaciones_equipo": {
+      "type": "text"
+    },
+    "descripcion_falla": {
+      "type": "text",
+      "required": true
+    },
+    "tipo_solicitud": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::tipo-solicitud.tipo-solicitud",
+      "required": true
+    },
+    "diagnostico_tecnico": {
+      "type": "text"
+    },
+    "material_requerido": {
+      "type": "text"
+    },
+    "tecnico_asignado": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "validacion_usuario": {
+      "type": "boolean",
+      "default": false
+    },
+    "fecha_validacion": {
+      "type": "datetime"
+    },
+    "estado": {
+      "type": "enumeration",
+      "enum": [
+        "Pendiente_Asignacion",
+        "En_Proceso",
+        "Pendiente",
+        "Resuelto"
+      ],
+      "default": "Pendiente_Asignacion",
+      "required": true
+    },
+    "ciclo_pendiente_completado": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,64 @@
+<ion-content [fullscreen]="true" class="login-content">
+
+  <div class="login-container">
+
+    <!-- Logo / marca -->
+    <div class="login-brand">
+      <div class="login-brand__icon">
+        <ion-icon name="construct-outline"></ion-icon>
+      </div>
+      <h1>Sistema de Reportes</h1>
+      <p class="text-muted">Laboratorio</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="login-form">
+
+      <div class="field-group">
+        <label class="field-group__label">Correo o usuario</label>
+        <div class="input-wrapper">
+          <ion-icon name="person-outline" class="input-wrapper__icon"></ion-icon>
+          <input
+            class="native-input"
+            type="email"
+            [(ngModel)]="identifier"
+            placeholder="usuario@ejemplo.com"
+            autocomplete="email"
+            inputmode="email"
+          />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-group__label">Contraseña</label>
+        <div class="input-wrapper">
+          <ion-icon name="lock-closed-outline" class="input-wrapper__icon"></ion-icon>
+          <input
+            class="native-input"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            (keyup.enter)="login()"
+          />
+          <button class="input-wrapper__toggle" type="button" (click)="togglePassword()">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <ion-button
+        expand="block"
+        class="btn-primary-action login-btn"
+        (click)="login()"
+        [disabled]="isLoading"
+      >
+        <ion-spinner name="crescent" *ngIf="isLoading" slot="start"></ion-spinner>
+        {{ isLoading ? 'Iniciando...' : 'Iniciar sesión' }}
+      </ion-button>
+
+    </div>
+
+  </div>
+
+</ion-content>

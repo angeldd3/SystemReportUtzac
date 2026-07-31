@@ -1,0 +1,303 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="cancel()">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Nuevo reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Indicador de carga de catálogos -->
+  <div class="loading-state" *ngIf="isLoadingCatalogs">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p class="text-muted">Cargando formulario...</p>
+  </div>
+
+  <div class="form-container" *ngIf="!isLoadingCatalogs">
+
+    <!-- ----------------------------------------
+         STEPPER HEADER
+         ---------------------------------------- -->
+    <div class="stepper">
+      <div
+        *ngFor="let step of [1, 2, 3]; let i = index"
+        class="stepper__step"
+        [class.stepper__step--active]="currentStep === step"
+        [class.stepper__step--completed]="isStepCompleted(step)"
+        (click)="goToStep(step)"
+      >
+        <div class="stepper__bubble">
+          <ion-icon
+            *ngIf="isStepCompleted(step)"
+            name="checkmark-outline"
+          ></ion-icon>
+          <span *ngIf="!isStepCompleted(step)">{{ step }}</span>
+        </div>
+        <span class="stepper__label">
+          {{ step === 1 ? 'Ubicación' : step === 2 ? 'Falla' : 'Confirmar' }}
+        </span>
+      </div>
+
+      <!-- Líneas conectoras -->
+      <div class="stepper__connector stepper__connector--1"
+        [class.stepper__connector--done]="currentStep > 1"></div>
+      <div class="stepper__connector stepper__connector--2"
+        [class.stepper__connector--done]="currentStep > 2"></div>
+    </div>
+
+    <!-- ========================================
+         PASO 1 — UBICACIÓN
+         ======================================== -->
+    <div class="step-panel" *ngIf="currentStep === 1">
+      <div class="step-panel__header">
+        <p class="eyebrow">Paso 1 de 3</p>
+        <h2>¿Dónde ocurre la falla?</h2>
+        <p class="text-muted">Indica el edificio y área donde se reporta el problema.</p>
+      </div>
+
+      <!-- Edificio -->
+      <div class="field-group">
+        <label class="field-group__label">Edificio *</label>
+        <div class="select-wrapper">
+          <ion-icon name="business-outline" class="select-wrapper__icon"></ion-icon>
+          <select
+            class="native-select"
+            [(ngModel)]="selectedEdificioId"
+            [class.native-select--empty]="!selectedEdificioId"
+          >
+            <option value="" disabled>Selecciona un edificio</option>
+            <option
+              *ngFor="let edificio of edificios"
+              [value]="edificio.documentId"
+            >{{ edificio.nombre }}</option>
+          </select>
+          <ion-icon name="chevron-down-outline" class="select-wrapper__chevron"></ion-icon>
+        </div>
+      </div>
+
+      <!-- Departamento / Área -->
+      <div class="field-group">
+        <label class="field-group__label">Departamento / Área *</label>
+        <div class="select-wrapper">
+          <ion-icon name="grid-outline" class="select-wrapper__icon"></ion-icon>
+          <select
+            class="native-select"
+            [(ngModel)]="selectedDepartamentoId"
+            [class.native-select--empty]="!selectedDepartamentoId"
+          >
+            <option value="" disabled>Selecciona un área</option>
+            <option
+              *ngFor="let dep of departamentos"
+              [value]="dep.documentId"
+            >{{ dep.nombre }}</option>
+          </select>
+          <ion-icon name="chevron-down-outline" class="select-wrapper__chevron"></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================
+         PASO 2 — ACTIVO Y FALLA
+         ======================================== -->
+    <div class="step-panel" *ngIf="currentStep === 2">
+      <div class="step-panel__header">
+        <p class="eyebrow">Paso 2 de 3</p>
+        <h2>Describe la falla</h2>
+        <p class="text-muted">Indica qué falló y cómo se manifiesta el problema.</p>
+      </div>
+
+      <!-- Tipo de activo — chips visuales -->
+      <div class="field-group">
+        <label class="field-group__label">Tipo de activo *</label>
+        <div class="asset-chips">
+          <button
+            *ngFor="let tipo of tiposActivo"
+            class="asset-chip"
+            [class.asset-chip--selected]="selectedTipoActivo === tipo.value"
+            (click)="selectedTipoActivo = tipo.value"
+            type="button"
+          >
+            <ion-icon [name]="tipo.icon" class="asset-chip__icon"></ion-icon>
+            <span>{{ tipo.label }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Especificaciones (solo si tipo = Equipo) -->
+      <div class="field-group" *ngIf="selectedTipoActivo === 'Equipo'">
+        <label class="field-group__label">Especificaciones del equipo</label>
+        <div class="textarea-wrapper">
+          <ion-icon name="hardware-chip-outline" class="textarea-wrapper__icon"></ion-icon>
+          <textarea
+            class="native-textarea"
+            [(ngModel)]="especificacionesEquipo"
+            placeholder="Modelo, número de serie, marca..."
+            rows="2"
+          ></textarea>
+        </div>
+        <p class="field-group__hint">Opcional pero útil para la asignación técnica.</p>
+      </div>
+
+      <!-- Descripción de la falla -->
+      <div class="field-group">
+        <label class="field-group__label">Descripción de la falla *</label>
+        <div class="textarea-wrapper">
+          <ion-icon name="create-outline" class="textarea-wrapper__icon"></ion-icon>
+          <textarea
+            class="native-textarea"
+            [(ngModel)]="descripcionFalla"
+            placeholder="Describe qué ocurre, cuándo empezó y con qué frecuencia..."
+            rows="4"
+          ></textarea>
+        </div>
+        <p class="field-group__hint">Sé específico: ayuda al técnico a llegar preparado.</p>
+      </div>
+
+      <!-- Tipo de solicitud -->
+      <div class="field-group">
+        <label class="field-group__label">Tipo de solicitud *</label>
+        <div class="select-wrapper">
+          <ion-icon name="clipboard-outline" class="select-wrapper__icon"></ion-icon>
+          <select
+            class="native-select"
+            [(ngModel)]="selectedTipoSolicitudId"
+            [class.native-select--empty]="!selectedTipoSolicitudId"
+          >
+            <option value="" disabled>Selecciona un tipo</option>
+            <option
+              *ngFor="let tipo of tiposSolicitud"
+              [value]="tipo.documentId"
+            >{{ tipo.nombre }}</option>
+          </select>
+          <ion-icon name="chevron-down-outline" class="select-wrapper__chevron"></ion-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================
+         PASO 3 — CONFIRMACIÓN / RESUMEN
+         ======================================== -->
+    <div class="step-panel" *ngIf="currentStep === 3">
+      <div class="step-panel__header">
+        <p class="eyebrow">Paso 3 de 3</p>
+        <h2>Confirma tu reporte</h2>
+        <p class="text-muted">Revisa la información antes de enviar. Puedes volver a editar cualquier paso.</p>
+      </div>
+
+      <!-- Tarjeta de resumen -->
+      <div class="summary-card-preview">
+
+        <div class="summary-section">
+          <p class="summary-section__title">
+            <ion-icon name="location-outline"></ion-icon>
+            Ubicación
+          </p>
+          <div class="summary-row">
+            <span class="summary-row__label">Edificio</span>
+            <span class="summary-row__value">{{ edificioNombre }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Área</span>
+            <span class="summary-row__value">{{ departamentoNombre }}</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="summary-section">
+          <p class="summary-section__title">
+            <ion-icon name="build-outline"></ion-icon>
+            Activo y solicitud
+          </p>
+          <div class="summary-row">
+            <span class="summary-row__label">Tipo de activo</span>
+            <span class="summary-row__value">
+              <ion-icon [name]="tipoActivoIcon" class="summary-row__icon"></ion-icon>
+              {{ tipoActivoLabel }}
+            </span>
+          </div>
+          <div class="summary-row" *ngIf="especificacionesEquipo">
+            <span class="summary-row__label">Especificaciones</span>
+            <span class="summary-row__value">{{ especificacionesEquipo }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-row__label">Tipo solicitud</span>
+            <span class="summary-row__value">{{ tipoSolicitudNombre }}</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="summary-section">
+          <p class="summary-section__title">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            Descripción
+          </p>
+          <p class="summary-description">{{ descripcionFalla }}</p>
+        </div>
+
+      </div>
+
+      <!-- Aviso de estado inicial -->
+      <div class="status-notice">
+        <ion-icon name="information-circle-outline" class="status-notice__icon"></ion-icon>
+        <p>El reporte se enviará con estado <strong>Pendiente de asignación</strong>. Recibirás una notificación cuando sea atendido.</p>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------
+         BARRA DE NAVEGACIÓN INFERIOR
+         ---------------------------------------- -->
+    <div class="nav-bar">
+      <ion-button
+        fill="outline"
+        class="nav-bar__back"
+        (click)="prevStep()"
+        *ngIf="currentStep > 1"
+      >
+        <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+        Atrás
+      </ion-button>
+
+      <ion-button
+        fill="clear"
+        class="nav-bar__cancel"
+        (click)="cancel()"
+        *ngIf="currentStep === 1"
+      >
+        Cancelar
+      </ion-button>
+
+      <!-- Paso 1 y 2: Siguiente -->
+      <ion-button
+        expand="block"
+        class="btn-primary-action nav-bar__next"
+        (click)="nextStep()"
+        [disabled]="!isCurrentStepValid()"
+        *ngIf="currentStep < 3"
+      >
+        Siguiente
+        <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+      </ion-button>
+
+      <!-- Paso 3: Enviar -->
+      <ion-button
+        expand="block"
+        class="btn-primary-action nav-bar__next"
+        (click)="submitReport()"
+        [disabled]="isSubmitting"
+        *ngIf="currentStep === 3"
+      >
+        <ion-spinner name="crescent" *ngIf="isSubmitting" slot="start"></ion-spinner>
+        {{ isSubmitting ? 'Enviando...' : 'Enviar reporte' }}
+        <ion-icon name="send-outline" slot="end" *ngIf="!isSubmitting"></ion-icon>
+      </ion-button>
+    </div>
+
+  </div>
+
+</ion-content>

@@ -1,0 +1,221 @@
+// ============================================
+// VARIABLES.SCSS
+// Sistema de Reportes de Laboratorio
+// Estilo: oscuro, denso en datos, inspirado en
+// la sensación de Spotify, traducido a un
+// contexto clínico/diagnóstico.
+//
+// Acento primario: verde-menta clínico
+// (referencia directa al "verde Spotify" pero
+// con tono más frío, de sala blanca/laboratorio)
+// ============================================
+
+/** Ionic CSS Variables **/
+:root {
+  // -------------------------------------------
+  // COLOR PRIMARIO
+  // Verde-menta clínico (acento de marca/acción)
+  // -------------------------------------------
+  --ion-color-primary: #1ED6A8;
+  --ion-color-primary-rgb: 30, 214, 168;
+  --ion-color-primary-contrast: #00150F;
+  --ion-color-primary-contrast-rgb: 0, 21, 15;
+  --ion-color-primary-shade: #1AC094;
+  --ion-color-primary-tint: #35DEB1;
+
+  // -------------------------------------------
+  // COLOR SECUNDARIO
+  // Azul frío de instrumental / interfaz técnica
+  // -------------------------------------------
+  --ion-color-secondary: #3E8FFF;
+  --ion-color-secondary-rgb: 62, 143, 255;
+  --ion-color-secondary-contrast: #FFFFFF;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #367EE0;
+  --ion-color-secondary-tint: #519BFF;
+
+  // -------------------------------------------
+  // TERCIARIO
+  // Violeta usado para elementos informativos
+  // -------------------------------------------
+  --ion-color-tertiary: #8C7CFF;
+  --ion-color-tertiary-rgb: 140, 124, 255;
+  --ion-color-tertiary-contrast: #FFFFFF;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #7B6DE0;
+  --ion-color-tertiary-tint: #9889FF;
+
+  // -------------------------------------------
+  // SUCCESS — Resultado dentro de rango normal
+  // -------------------------------------------
+  --ion-color-success: #1ED6A8;
+  --ion-color-success-rgb: 30, 214, 168;
+  --ion-color-success-contrast: #00150F;
+  --ion-color-success-contrast-rgb: 0, 21, 15;
+  --ion-color-success-shade: #1AC094;
+  --ion-color-success-tint: #35DEB1;
+
+  // -------------------------------------------
+  // WARNING — Resultado fuera de rango / revisar
+  // -------------------------------------------
+  --ion-color-warning: #FFB020;
+  --ion-color-warning-rgb: 255, 176, 32;
+  --ion-color-warning-contrast: #00150F;
+  --ion-color-warning-contrast-rgb: 0, 21, 15;
+  --ion-color-warning-shade: #E09B1C;
+  --ion-color-warning-tint: #FFB836;
+
+  // -------------------------------------------
+  // DANGER — Resultado crítico
+  // -------------------------------------------
+  --ion-color-danger: #FF4D5E;
+  --ion-color-danger-rgb: 255, 77, 94;
+  --ion-color-danger-contrast: #FFFFFF;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #E04453;
+  --ion-color-danger-tint: #FF5F6E;
+
+  // -------------------------------------------
+  // DARK / MEDIUM / LIGHT (escala de superficies)
+  // -------------------------------------------
+  --ion-color-dark: #F2F4F3;
+  --ion-color-dark-rgb: 242, 244, 243;
+  --ion-color-dark-contrast: #0B0E0D;
+  --ion-color-dark-contrast-rgb: 11, 14, 13;
+  --ion-color-dark-shade: #D5D7D6;
+  --ion-color-dark-tint: #F4F5F4;
+
+  --ion-color-medium: #8B958F;
+  --ion-color-medium-rgb: 139, 149, 143;
+  --ion-color-medium-contrast: #0B0E0D;
+  --ion-color-medium-contrast-rgb: 11, 14, 13;
+  --ion-color-medium-shade: #7A837E;
+  --ion-color-medium-tint: #96A09A;
+
+  --ion-color-light: #161A19;
+  --ion-color-light-rgb: 22, 26, 25;
+  --ion-color-light-contrast: #F2F4F3;
+  --ion-color-light-contrast-rgb: 242, 244, 243;
+  --ion-color-light-shade: #131716;
+  --ion-color-light-tint: #2D3130;
+
+  // -------------------------------------------
+  // COLOR PERSONALIZADO: CRITICAL
+  // Para valores fuera de rango de referencia
+  // que requieren atención inmediata del médico
+  // -------------------------------------------
+  --ion-color-critical: #FF4D5E;
+  --ion-color-critical-rgb: 255, 77, 94;
+  --ion-color-critical-contrast: #FFFFFF;
+  --ion-color-critical-contrast-rgb: 255, 255, 255;
+  --ion-color-critical-shade: #E04453;
+  --ion-color-critical-tint: #FF5F6E;
+
+  .ion-color-critical {
+    --ion-color-base: var(--ion-color-critical);
+    --ion-color-base-rgb: var(--ion-color-critical-rgb);
+    --ion-color-contrast: var(--ion-color-critical-contrast);
+    --ion-color-contrast-rgb: var(--ion-color-critical-contrast-rgb);
+    --ion-color-shade: var(--ion-color-critical-shade);
+    --ion-color-tint: var(--ion-color-critical-tint);
+  }
+
+  // -------------------------------------------
+  // SUPERFICIES (estilo "tarjetas tipo Spotify":
+  // fondo base muy oscuro, paneles ligeramente
+  // más claros para crear profundidad)
+  // -------------------------------------------
+  --ion-background-color: #0B0E0D;
+  --ion-background-color-rgb: 11, 14, 13;
+
+  --ion-text-color: #F2F4F3;
+  --ion-text-color-rgb: 242, 244, 243;
+
+  // Superficie de tarjetas / paneles de reporte
+  --ion-card-background: #161A19;
+
+  // Superficie elevada (modales, action sheets)
+  --ion-overlay-background-color: #1D2221;
+
+  // Bordes y separadores sutiles
+  --ion-border-color: #262B2A;
+
+  // Toolbar / Header
+  --ion-toolbar-background: #0B0E0D;
+  --ion-toolbar-border-color: #1D2221;
+  --ion-toolbar-color: #F2F4F3;
+
+  // Tab bar
+  --ion-tab-bar-background: #101413;
+  --ion-tab-bar-color: #6E7A75;
+  --ion-tab-bar-color-selected: var(--ion-color-primary);
+
+  // Items / listas
+  --ion-item-background: transparent;
+
+  // -------------------------------------------
+  // TIPOGRAFÍA
+  // -------------------------------------------
+  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  // Fuente monoespaciada para valores numéricos
+  // de laboratorio (mejora la lectura de cifras)
+  --ion-font-family-mono: 'IBM Plex Mono', 'SF Mono', 'Roboto Mono',
+    Consolas, monospace;
+
+  // -------------------------------------------
+  // RADIOS Y ESPACIADO (tokens propios,
+  // no nativos de Ionic, para usar en componentes)
+  // -------------------------------------------
+  --app-radius-sm: 8px;
+  --app-radius-md: 14px;
+  --app-radius-lg: 20px;
+
+  --app-spacing-xs: 4px;
+  --app-spacing-sm: 8px;
+  --app-spacing-md: 16px;
+  --app-spacing-lg: 24px;
+  --app-spacing-xl: 32px;
+
+  // Sombra suave para tarjetas elevadas sobre
+  // fondo oscuro (evita el "card flotante" plano)
+  --app-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+// ============================================
+// MODO CLARO (opcional)
+// Por defecto esta app está diseñada "dark-first"
+// (como Spotify), pero se incluye una alternativa
+// clara por accesibilidad / preferencia del usuario.
+// Se activa agregando la clase .ion-palette-light
+// al body, o respetando prefers-color-scheme.
+// ============================================
+.ion-palette-light {
+  --ion-background-color: #F7F8F7;
+  --ion-background-color-rgb: 247, 248, 247;
+
+  --ion-text-color: #0B0E0D;
+  --ion-text-color-rgb: 11, 14, 13;
+
+  --ion-card-background: #FFFFFF;
+  --ion-overlay-background-color: #FFFFFF;
+  --ion-border-color: #E3E6E5;
+
+  --ion-toolbar-background: #FFFFFF;
+  --ion-toolbar-border-color: #E3E6E5;
+  --ion-toolbar-color: #0B0E0D;
+
+  --ion-tab-bar-background: #FFFFFF;
+  --ion-tab-bar-color: #6E7A75;
+  --ion-tab-bar-color-selected: var(--ion-color-primary-shade);
+
+  --ion-color-primary: #119B79;
+  --ion-color-primary-rgb: 17, 155, 121;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0F8A6B;
+  --ion-color-primary-tint: #2AA686;
+
+  --app-shadow-card: 0 2px 10px rgba(11, 14, 13, 0.08);
+}

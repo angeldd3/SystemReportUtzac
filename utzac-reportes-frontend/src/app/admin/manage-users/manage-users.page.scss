@@ -1,0 +1,13 @@
+@import '../admin-crud.shared.scss';
+
+.management-card {
+  border-left-color: var(--ion-color-warning);
+
+  &__icon {
+    color: var(--ion-color-warning);
+    background: rgba(
+      var(--ion-color-warning-rgb),
+      0.12
+    );
+  }
+}

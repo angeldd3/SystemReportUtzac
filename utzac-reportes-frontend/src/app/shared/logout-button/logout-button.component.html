@@ -1,0 +1,73 @@
+<ion-buttons class="account-menu-buttons">
+
+  <ion-button
+    fill="clear"
+    class="account-menu-trigger"
+    aria-label="Abrir menú de usuario"
+    title="Menú de usuario"
+    (click)="openMenu($event)">
+
+    <ion-icon
+      name="person-outline"
+      slot="icon-only">
+    </ion-icon>
+  </ion-button>
+
+</ion-buttons>
+
+<ion-popover
+  class="account-menu-popover"
+  [isOpen]="isMenuOpen"
+  [event]="menuEvent"
+  reference="trigger"
+  side="bottom"
+  alignment="end"
+  [showBackdrop]="false"
+  [dismissOnSelect]="true"
+  (didDismiss)="closeMenu()">
+
+  <ng-template>
+    <ion-content>
+
+      <ion-list
+        class="account-menu-list"
+        lines="none">
+
+        <!-- Perfil -->
+        <ion-item
+          button
+          detail="false"
+          class="account-menu-item"
+          (click)="goToProfile()">
+
+          <ion-icon
+            name="person-circle-outline"
+            slot="start">
+          </ion-icon>
+
+          <ion-label>Perfil</ion-label>
+        </ion-item>
+
+        <div class="account-menu-divider"></div>
+
+        <!-- Cerrar sesión -->
+        <ion-item
+          button
+          detail="false"
+          class="account-menu-item account-menu-item--danger"
+          (click)="confirmLogout()">
+
+          <ion-icon
+            name="log-out-outline"
+            slot="start">
+          </ion-icon>
+
+          <ion-label>Cerrar sesión</ion-label>
+        </ion-item>
+
+      </ion-list>
+
+    </ion-content>
+  </ng-template>
+
+</ion-popover>

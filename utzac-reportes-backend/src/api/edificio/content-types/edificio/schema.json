@@ -1,0 +1,14 @@
+{
+  "kind": "collectionType",
+  "collectionName": "edificios",
+  "info": {
+    "singularName": "edificio",
+    "pluralName": "edificios",
+    "displayName": "Edificio"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "clave": { "type": "string", "required": true, "unique": true },
+    "nombre": { "type": "string", "required": true }
+  }
+}

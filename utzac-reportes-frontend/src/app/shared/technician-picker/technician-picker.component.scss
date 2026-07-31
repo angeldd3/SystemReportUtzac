@@ -1,0 +1,79 @@
+.loading-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--app-spacing-xl);
+}
+
+.technician-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--app-spacing-sm);
+  padding: var(--app-spacing-md);
+}
+
+.technician-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--app-spacing-md);
+  background: var(--ion-card-background);
+  border-radius: var(--app-radius-md);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+  text-align: center;
+
+  &--selected {
+    border-color: var(--ion-color-primary);
+  }
+
+  &__avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--ion-overlay-background-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 28px;
+      color: var(--ion-color-medium);
+    }
+  }
+
+  &__name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+  }
+
+  &__email {
+    font-size: 11px;
+    color: var(--ion-color-medium);
+    word-break: break-all;
+  }
+
+  &__check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 18px;
+  }
+}
+
+.picker-actions {
+  display: flex;
+  gap: var(--app-spacing-sm);
+  padding: var(--app-spacing-sm) var(--app-spacing-md);
+
+  ion-button {
+    flex: 1;
+  }
+  
+}

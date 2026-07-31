@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "bitacoras_soporte",
+  "info": {
+    "singularName": "bitacora-soporte",
+    "pluralName": "bitacora-soportes",
+    "displayName": "Bitácora de Soporte Técnico"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "consecutivo": { "type": "integer", "required": true },
+    "fecha": { "type": "date", "required": true },
+    "solicitante": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "departamento": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::departamento.departamento"
+    },
+    "servicio_realizado": { "type": "text", "required": true },
+    "tipo_solicitud": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::tipo-solicitud.tipo-solicitud",
+      "required": true
+    },
+    "firma_conformidad": { "type": "boolean", "default": false },
+    "laboratorista": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "reporte_falla_origen": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::reporte-falla.reporte-falla"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  align-items: center;
+}
+
+.account-menu-buttons {
+  margin-inline-end: var(--app-spacing-sm);
+}
+
+.account-menu-trigger {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+
+  --padding-start: 0;
+  --padding-end: 0;
+
+  --background:
+    var(--ion-overlay-background-color);
+
+  --background-hover:
+    var(--ion-card-background);
+
+  --background-activated:
+    var(--ion-border-color);
+
+  --color:
+    var(--ion-text-color);
+
+  --border-radius: 50%;
+  --box-shadow: none;
+
+  border:
+    1px solid
+    var(--ion-border-color);
+
+  border-radius: 50%;
+
+  ion-icon {
+    font-size: 23px;
+  }
+}

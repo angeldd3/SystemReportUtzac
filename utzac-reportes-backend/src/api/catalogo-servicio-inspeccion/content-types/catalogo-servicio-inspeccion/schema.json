@@ -1,0 +1,15 @@
+{
+  "kind": "collectionType",
+  "collectionName": "catalogo_servicios_inspeccion",
+  "info": {
+    "singularName": "catalogo-servicio-inspeccion",
+    "pluralName": "catalogo-servicio-inspeccions",
+    "displayName": "Catálogo Servicio de Inspección"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "numero": { "type": "integer", "required": true },
+    "actividad": { "type": "string", "required": true },
+    "activo": { "type": "boolean", "default": true }
+  }
+}

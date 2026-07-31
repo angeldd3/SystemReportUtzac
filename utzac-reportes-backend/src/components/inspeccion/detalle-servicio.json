@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_inspeccion_detalle_servicios",
+  "info": {
+    "displayName": "Detalle Servicio",
+    "icon": "check"
+  },
+  "options": {},
+  "attributes": {
+    "servicio": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::catalogo-servicio-inspeccion.catalogo-servicio-inspeccion"
+    },
+    "lunes": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },
+    "martes": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },
+    "miercoles": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },
+    "jueves": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },
+    "viernes": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },
+    "observaciones": { "type": "text" }
+  }
+}

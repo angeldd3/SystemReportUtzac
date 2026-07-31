@@ -1,0 +1,25 @@
+{
+  "kind": "collectionType",
+  "collectionName": "inspecciones_semanales",
+  "info": {
+    "singularName": "inspeccion-semanal",
+    "pluralName": "inspeccion-semanals",
+    "displayName": "Inspección Semanal"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "fecha_inspeccion": { "type": "date", "required": true },
+    "realizado_por": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "required": true
+    },
+    "cargo": { "type": "string" },
+    "detalle": {
+      "type": "component",
+      "repeatable": true,
+      "component": "inspeccion.detalle-servicio"
+    }
+  }
+}

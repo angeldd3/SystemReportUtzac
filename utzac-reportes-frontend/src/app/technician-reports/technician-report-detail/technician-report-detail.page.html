@@ -1,0 +1,219 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/techinican-reports"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <!-- Indicador de carga -->
+  <div class="loading-state" *ngIf="isLoading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p class="text-muted">Cargando reporte...</p>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div class="error-state" *ngIf="errorMessage && !isLoading">
+    <ion-icon name="alert-circle-outline" class="error-state__icon"></ion-icon>
+    <p>{{ errorMessage }}</p>
+    <ion-button fill="outline" size="small" (click)="loadReport()">
+      Reintentar
+    </ion-button>
+  </div>
+
+  <!-- Contenido del reporte -->
+  <div class="detail-content" *ngIf="report && !isLoading">
+
+    <!-- Encabezado: folio + estado -->
+    <div class="detail-header">
+      <span class="eyebrow">{{ report.folio }}</span>
+      <ion-badge [color]="getStatusColor(report.estado)">
+        {{ getStatusLabel(report.estado) }}
+      </ion-badge>
+    </div>
+
+    <h1 class="detail-title">
+      <ion-icon [name]="getAssetIcon(report.tipo_activo)"></ion-icon>
+      {{ report.descripcion_falla }}
+    </h1>
+
+    <p class="detail-date">
+      <ion-icon name="calendar-outline"></ion-icon>
+      {{ report.fecha_hora | date: 'dd MMMM yyyy, HH:mm' }}
+    </p>
+
+    <hr class="divider" />
+
+    <!-- Ubicación -->
+    <ion-card class="surface-elevated">
+      <ion-card-header>
+        <ion-card-subtitle>Ubicación</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-icon name="business-outline" slot="start"></ion-icon>
+          <ion-label>
+            <p class="text-muted">Edificio</p>
+            <h3>{{ report.edificio?.nombre || 'No especificado' }}</h3>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none" *ngIf="report.departamento">
+          <ion-icon name="navigate-outline" slot="start"></ion-icon>
+          <ion-label>
+            <p class="text-muted">Departamento / Área</p>
+            <h3>{{ report.departamento?.nombre }}</h3>
+          </ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Detalle de la falla -->
+    <ion-card class="surface-elevated">
+      <ion-card-header>
+        <ion-card-subtitle>Detalle de la falla</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-label>
+            <p class="text-muted">Tipo de activo</p>
+            <h3>{{ report.tipo_activo }}</h3>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none" *ngIf="report.especificaciones_equipo">
+          <ion-label>
+            <p class="text-muted">Especificaciones del equipo</p>
+            <h3>{{ report.especificaciones_equipo }}</h3>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none" *ngIf="report.tipo_solicitud">
+          <ion-label>
+            <p class="text-muted">Tipo de solicitud</p>
+            <h3>{{ report.tipo_solicitud?.nombre }}</h3>
+          </ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Reportante -->
+    <ion-card class="surface-elevated" *ngIf="report.tecnico_asignado">
+      <ion-card-header>
+        <ion-card-subtitle>Reportante</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-label>
+            <p class="text-muted">Nombre</p>
+            <h3>{{ report.reportante?.username}}</h3>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>
+            <p class="text-muted">Email</p>
+            <h3>{{ report.reportante?.email }}</h3>
+          </ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Registro técnico requerido para pasar a Pendiente -->
+    <ion-card class="surface-elevated technical-form-card" *ngIf="requiresTechnicalData">
+
+      <ion-card-header>
+        <ion-card-subtitle>
+          Registro de atención
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="technical-form">
+
+          <ion-textarea class="technical-textarea" mode="md" fill="outline" label="Diagnóstico técnico"
+            labelPlacement="stacked" placeholder="Describe el diagnóstico realizado"
+            helperText="Explica la causa encontrada y la revisión realizada." name="diagnosticoTecnico"
+            [(ngModel)]="diagnosticoTecnico" [autoGrow]="true" [rows]="4" [maxlength]="2000"
+            [disabled]="isChangingStatus" required>
+          </ion-textarea>
+
+          <ion-textarea class="technical-textarea" mode="md" fill="outline" label="Material requerido"
+            labelPlacement="stacked" placeholder="Describe el material que hace falta"
+            helperText="Indica piezas, herramientas o recursos no suministrados." name="materialRequerido"
+            [(ngModel)]="materialRequerido" [autoGrow]="true" [rows]="4" [maxlength]="2000"
+            [disabled]="isChangingStatus" required>
+          </ion-textarea>
+
+          <ion-note class="technical-form__note" color="warning" *ngIf="!technicalDataComplete">
+
+            Completa ambos campos para cambiar el reporte a Pendiente.
+          </ion-note>
+
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Atención del técnico (solo si ya hay diagnóstico) -->
+    <ion-card class="surface-elevated" *ngIf="report.diagnostico_tecnico || report.material_requerido">
+      <ion-card-header>
+        <ion-card-subtitle>Atención del técnico</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none" *ngIf="report.tecnico_asignado">
+          <ion-icon name="person-outline" slot="start"></ion-icon>
+          <ion-label>
+            <p class="text-muted">Laboratorista</p>
+            <h3>{{ report.tecnico_asignado?.username }}</h3>
+            <p class="text-muted">Email</p>
+            <h3>{{ report.tecnico_asignado?.email }}</h3>
+          </ion-label>
+
+        </ion-item>
+        <ion-item lines="none" *ngIf="report.diagnostico_tecnico">
+          <ion-label>
+            <p class="text-muted">Diagnóstico</p>
+            <h3>{{ report.diagnostico_tecnico }}</h3>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none" *ngIf="report.material_requerido">
+          <ion-label>
+            <p class="text-muted">Material requerido</p>
+            <h3>{{ report.material_requerido }}</h3>
+          </ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+
+
+    <!-- Botón para cambiar el estado manteniendo presionado -->
+
+
+  </div>
+
+
+</ion-content>
+
+<ion-footer class="detail-footer" *ngIf="canChangeStatus">
+
+  <ion-toolbar>
+    <div class="hold-confirm-wrap" [style.--hold-duration]="
+        HOLD_DURATION + 'ms'
+      ">
+
+      <div class="hold-confirm-progress"></div>
+
+      <ion-button #holdBtn expand="block" fill="outline" color="primary" class="hold-confirm-btn" [disabled]="
+  isChangingStatus ||
+  !canHoldToChangeStatus
+">
+        <ion-spinner *ngIf="isChangingStatus" name="crescent">
+        </ion-spinner>
+
+        <span *ngIf="!isChangingStatus">
+          {{ holdButtonLabel }}
+        </span>
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

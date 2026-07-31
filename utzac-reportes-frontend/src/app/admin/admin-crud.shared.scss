@@ -1,0 +1,297 @@
+// ============================================
+// ADMIN CRUD SHARED
+// Estilos compartidos para páginas de gestión
+// ============================================
+
+:host {
+  display: block;
+}
+
+.management-content {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding:
+    var(--app-spacing-md)
+    var(--app-spacing-md)
+    var(--app-spacing-xl);
+}
+
+.management-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--app-spacing-md);
+  margin-bottom: var(--app-spacing-md);
+
+  h1 {
+    font-size: 24px;
+    margin-top: var(--app-spacing-xs);
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.management-searchbar {
+  padding: 0;
+  margin-bottom: var(--app-spacing-md);
+
+  --background: var(--ion-card-background);
+  --border-radius: var(--app-radius-md);
+  --box-shadow: none;
+  --color: var(--ion-text-color);
+  --placeholder-color: var(--ion-color-medium);
+  --icon-color: var(--ion-color-medium);
+  --clear-button-color: var(--ion-color-medium);
+}
+
+.management-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--app-spacing-sm);
+}
+
+.management-card {
+  margin: 0;
+  box-shadow: none;
+  border: 1px solid var(--ion-border-color);
+  border-left: 4px solid var(--ion-color-primary);
+
+  ion-card-content {
+    padding: var(--app-spacing-md);
+  }
+
+  &__body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: var(--app-radius-sm);
+    color: var(--ion-color-primary);
+    background: rgba(
+      var(--ion-color-primary-rgb),
+      0.12
+    );
+
+    ion-icon {
+      font-size: 22px;
+    }
+  }
+
+  &__information {
+    min-width: 0;
+    flex: 1;
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-spacing-xs);
+    margin-top: var(--app-spacing-sm);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    margin-top: var(--app-spacing-sm);
+    padding-top: var(--app-spacing-sm);
+    border-top: 1px solid var(--ion-border-color);
+
+    ion-button {
+      height: 38px;
+      margin: 0;
+    }
+  }
+}
+
+.management-loading,
+.management-error,
+.management-empty {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--app-spacing-xl);
+  text-align: center;
+
+  ion-spinner {
+    width: 34px;
+    height: 34px;
+  }
+
+  ion-icon {
+    font-size: 48px;
+    color: var(--ion-color-medium);
+    margin-bottom: var(--app-spacing-sm);
+  }
+
+  h2 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0 0 var(--app-spacing-md);
+    font-size: 13px;
+  }
+}
+
+.management-error {
+  ion-icon {
+    color: var(--ion-color-danger);
+  }
+}
+
+// --------------------------------------------
+// MODAL DEL FORMULARIO
+// --------------------------------------------
+.management-modal {
+  --width: min(680px, 96vw);
+  --height: min(720px, 92vh);
+  --border-radius: var(--app-radius-lg);
+  --background: var(--ion-overlay-background-color);
+  --box-shadow: var(--app-shadow-card);
+}
+
+.management-form {
+  display: grid;
+  gap: var(--app-spacing-md);
+  padding:
+    var(--app-spacing-md)
+    var(--app-spacing-md)
+    var(--app-spacing-xl);
+
+  ion-input,
+  ion-select {
+    --background: transparent;
+    --color: var(--ion-text-color);
+    --border-color: var(--ion-border-color);
+    --highlight-color-focused:
+      var(--ion-color-primary);
+    --border-radius: var(--app-radius-sm);
+  }
+
+  ion-note {
+    display: block;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+.form-section {
+  display: grid;
+  gap: var(--app-spacing-sm);
+
+  &__title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ion-color-medium);
+  }
+}
+
+.form-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--app-spacing-sm);
+  margin-top: var(--app-spacing-sm);
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.toggle-group {
+  display: grid;
+  gap: var(--app-spacing-sm);
+}
+
+.toggle-row {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-spacing-md);
+  padding: var(--app-spacing-sm) var(--app-spacing-md);
+  border: 1px solid var(--ion-border-color);
+  border-radius: var(--app-radius-sm);
+
+  &__text {
+    h3 {
+      margin: 0 0 2px;
+      font-size: 14px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12px;
+    }
+  }
+}
+
+@media (hover: hover) {
+  .management-card {
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: var(--ion-color-primary);
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .management-heading {
+    flex-direction: column;
+
+    ion-button {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  .management-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .management-modal {
+    --width: 100%;
+    --height: 100%;
+    --border-radius: 0;
+  }
+
+  .form-actions {
+    grid-template-columns: 1fr;
+  }
+}

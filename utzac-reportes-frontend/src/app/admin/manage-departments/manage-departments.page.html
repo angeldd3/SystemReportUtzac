@@ -1,0 +1,244 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button
+        defaultHref="/tabs/admin">
+      </ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Administrar departamentos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="loadDepartments($event)">
+    <ion-refresher-content>
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="management-content">
+
+    <div class="management-heading">
+      <div>
+        <span class="eyebrow">Catálogo</span>
+        <h1>Departamentos</h1>
+        <p class="text-muted">
+          Gestiona las áreas disponibles para los reportes.
+        </p>
+      </div>
+
+      <ion-button
+        class="btn-primary-action"
+        (click)="openCreate()">
+        <ion-icon
+          name="add-outline"
+          slot="start">
+        </ion-icon>
+        Nuevo departamento
+      </ion-button>
+    </div>
+
+    <ion-searchbar
+      class="management-searchbar"
+      placeholder="Buscar departamento"
+      [(ngModel)]="searchTerm"
+      [debounce]="250">
+    </ion-searchbar>
+
+    <div
+      class="management-loading"
+      *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p class="text-muted">
+        Cargando departamentos...
+      </p>
+    </div>
+
+    <div
+      class="management-error"
+      *ngIf="errorMessage && !isLoading">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <h2>No se pudo cargar</h2>
+      <p>{{ errorMessage }}</p>
+
+      <ion-button
+        fill="outline"
+        (click)="loadDepartments()">
+        Reintentar
+      </ion-button>
+    </div>
+
+    <div
+      class="management-grid"
+      *ngIf="!isLoading && !errorMessage">
+
+      <ion-card
+        class="management-card"
+        *ngFor="let department of filteredDepartments">
+
+        <ion-card-content>
+          <div class="management-card__body">
+
+            <div class="management-card__icon">
+              <ion-icon
+                name="git-network-outline">
+              </ion-icon>
+            </div>
+
+            <div class="management-card__information">
+              <h2>{{ department.nombre }}</h2>
+              <p class="text-muted">
+                Departamento registrado
+              </p>
+            </div>
+          </div>
+
+          <div class="management-card__actions">
+            <ion-button
+              fill="clear"
+              color="primary"
+              (click)="openEdit(department)">
+              <ion-icon
+                name="create-outline"
+                slot="start">
+              </ion-icon>
+              Editar
+            </ion-button>
+
+            <ion-button
+              fill="clear"
+              color="danger"
+              [disabled]="
+                deletingDocumentId ===
+                department.documentId
+              "
+              (click)="confirmDelete(department)">
+
+              <ion-spinner
+                name="crescent"
+                *ngIf="
+                  deletingDocumentId ===
+                  department.documentId
+                ">
+              </ion-spinner>
+
+              <ion-icon
+                *ngIf="
+                  deletingDocumentId !==
+                  department.documentId
+                "
+                name="trash-outline"
+                slot="start">
+              </ion-icon>
+
+              <span
+                *ngIf="
+                  deletingDocumentId !==
+                  department.documentId
+                ">
+                Eliminar
+              </span>
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div
+      class="management-empty"
+      *ngIf="
+        !isLoading &&
+        !errorMessage &&
+        filteredDepartments.length === 0
+      ">
+      <ion-icon name="file-tray-outline"></ion-icon>
+      <h2>Sin departamentos</h2>
+      <p class="text-muted">
+        No hay resultados para mostrar.
+      </p>
+    </div>
+  </div>
+</ion-content>
+
+<ion-modal
+  class="management-modal"
+  [isOpen]="isFormOpen"
+  (didDismiss)="closeForm()">
+
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>
+          {{
+            editingDepartment
+              ? 'Editar departamento'
+              : 'Nuevo departamento'
+          }}
+        </ion-title>
+
+        <ion-buttons slot="end">
+          <ion-button
+            [disabled]="isSaving"
+            (click)="closeForm()">
+            Cerrar
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <form
+        class="management-form"
+        (ngSubmit)="save()">
+
+        <ion-input
+          fill="outline"
+          label="Nombre"
+          labelPlacement="stacked"
+          placeholder="Ej. Recursos Humanos"
+          name="nombre"
+          [(ngModel)]="formNombre"
+          [maxlength]="120"
+          [disabled]="isSaving"
+          required>
+        </ion-input>
+
+        <ion-note color="medium">
+          El nombre es obligatorio y no puede repetirse.
+        </ion-note>
+
+        <div class="form-actions">
+          <ion-button
+            type="button"
+            fill="outline"
+            [disabled]="isSaving"
+            (click)="closeForm()">
+            Cancelar
+          </ion-button>
+
+          <ion-button
+            type="submit"
+            class="btn-primary-action"
+            [disabled]="!canSave">
+
+            <ion-spinner
+              name="crescent"
+              *ngIf="isSaving">
+            </ion-spinner>
+
+            <span *ngIf="!isSaving">
+              {{
+                editingDepartment
+                  ? 'Guardar cambios'
+                  : 'Crear departamento'
+              }}
+            </span>
+          </ion-button>
+        </div>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

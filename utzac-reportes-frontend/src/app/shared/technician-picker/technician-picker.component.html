@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Selecciona un técnico</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <div class="loading-state" *ngIf="isLoading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p class="text-muted">Cargando técnicos...</p>
+  </div>
+
+  <div class="error-state" *ngIf="errorMessage && !isLoading">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    <p>{{ errorMessage }}</p>
+    <ion-button fill="outline" size="small" (click)="loadTechnicians()">
+      Reintentar
+    </ion-button>
+  </div>
+
+  <div class="technician-grid" *ngIf="!isLoading && !errorMessage">
+    <div
+      *ngFor="let tech of technicians"
+      class="technician-card"
+      [class.technician-card--selected]="isSelected(tech.documentId)"
+      (click)="selectTechnician(tech.documentId)"
+    >
+      <div class="technician-card__avatar">
+        <ion-icon name="person-outline"></ion-icon>
+      </div>
+      <span class="technician-card__name">{{ tech.username }}</span>
+      <span class="technician-card__email">{{ tech.email }}</span>
+      <ion-icon
+        *ngIf="isSelected(tech.documentId)"
+        name="checkmark-circle"
+        class="technician-card__check"
+        color="primary"
+      ></ion-icon>
+    </div>
+  </div>
+
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <div class="picker-actions">
+      <ion-button fill="outline" (click)="cancel()">
+        Cancelar
+      </ion-button>
+      <ion-button
+        class="btn-primary-action"
+        [disabled]="!selectedDocumentId"
+        (click)="assign()"
+      >
+        Asignar
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

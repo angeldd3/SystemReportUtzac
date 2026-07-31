@@ -1,0 +1,361 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button
+        defaultHref="/tabs/admin">
+      </ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Administrar usuarios</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="loadData($event)">
+    <ion-refresher-content>
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="management-content">
+
+    <div class="management-heading">
+      <div>
+        <span class="eyebrow">Seguridad</span>
+        <h1>Usuarios</h1>
+        <p class="text-muted">
+          Gestiona cuentas, roles y estados de acceso.
+        </p>
+      </div>
+
+      <ion-button
+        class="btn-primary-action"
+        (click)="openCreate()">
+        <ion-icon
+          name="person-add-outline"
+          slot="start">
+        </ion-icon>
+        Nuevo usuario
+      </ion-button>
+    </div>
+
+    <ion-searchbar
+      class="management-searchbar"
+      placeholder="Buscar usuario, correo o rol"
+      [(ngModel)]="searchTerm"
+      [debounce]="250">
+    </ion-searchbar>
+
+    <div
+      class="management-loading"
+      *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p class="text-muted">Cargando usuarios...</p>
+    </div>
+
+    <div
+      class="management-error"
+      *ngIf="errorMessage && !isLoading">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <h2>No se pudo cargar</h2>
+      <p>{{ errorMessage }}</p>
+
+      <ion-button
+        fill="outline"
+        (click)="loadData()">
+        Reintentar
+      </ion-button>
+    </div>
+
+    <div
+      class="management-grid"
+      *ngIf="!isLoading && !errorMessage">
+
+      <ion-card
+        class="management-card"
+        *ngFor="let user of filteredUsers">
+
+        <ion-card-content>
+          <div class="management-card__body">
+
+            <div class="management-card__icon">
+              <ion-icon name="person-outline"></ion-icon>
+            </div>
+
+            <div class="management-card__information">
+              <h2>
+                {{ user.username }}
+
+                <span *ngIf="isCurrentUser(user)">
+                  (Tú)
+                </span>
+              </h2>
+
+              <p class="text-muted">
+                {{ user.email }}
+              </p>
+
+              <div class="management-card__meta">
+                <ion-badge color="secondary">
+                  {{ user.role?.name || 'Sin rol' }}
+                </ion-badge>
+
+                <ion-badge
+                  [color]="
+                    user.blocked
+                      ? 'danger'
+                      : 'success'
+                  ">
+                  {{
+                    user.blocked
+                      ? 'Bloqueado'
+                      : 'Activo'
+                  }}
+                </ion-badge>
+
+                <ion-badge
+                  *ngIf="!user.confirmed"
+                  color="warning">
+                  Sin confirmar
+                </ion-badge>
+              </div>
+            </div>
+          </div>
+
+          <div class="management-card__actions">
+            <ion-button
+              fill="clear"
+              color="primary"
+              (click)="openEdit(user)">
+              <ion-icon
+                name="create-outline"
+                slot="start">
+              </ion-icon>
+              Editar
+            </ion-button>
+
+            <ion-button
+              fill="clear"
+              color="danger"
+              [disabled]="
+                deletingUserId === user.id ||
+                isCurrentUser(user)
+              "
+              (click)="confirmDelete(user)">
+
+              <ion-spinner
+                name="crescent"
+                *ngIf="deletingUserId === user.id">
+              </ion-spinner>
+
+              <ion-icon
+                *ngIf="deletingUserId !== user.id"
+                name="trash-outline"
+                slot="start">
+              </ion-icon>
+
+              <span *ngIf="deletingUserId !== user.id">
+                Eliminar
+              </span>
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div
+      class="management-empty"
+      *ngIf="
+        !isLoading &&
+        !errorMessage &&
+        filteredUsers.length === 0
+      ">
+      <ion-icon name="people-outline"></ion-icon>
+      <h2>Sin usuarios</h2>
+      <p class="text-muted">
+        No hay resultados para mostrar.
+      </p>
+    </div>
+  </div>
+</ion-content>
+
+<ion-modal
+  class="management-modal"
+  [isOpen]="isFormOpen"
+  (didDismiss)="closeForm()">
+
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>
+          {{
+            editingUser
+              ? 'Editar usuario'
+              : 'Nuevo usuario'
+          }}
+        </ion-title>
+
+        <ion-buttons slot="end">
+          <ion-button
+            [disabled]="isSaving"
+            (click)="closeForm()">
+            Cerrar
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <form
+        class="management-form"
+        (ngSubmit)="save()">
+
+        <div class="form-section">
+          <p class="form-section__title">
+            Información de la cuenta
+          </p>
+
+          <ion-input
+            fill="outline"
+            label="Nombre de usuario"
+            labelPlacement="stacked"
+            placeholder="Ej. tecnico01"
+            name="username"
+            [(ngModel)]="formUsername"
+            [disabled]="isSaving"
+            required>
+          </ion-input>
+
+          <ion-input
+            fill="outline"
+            type="email"
+            label="Correo electrónico"
+            labelPlacement="stacked"
+            placeholder="usuario@example.com"
+            name="email"
+            [(ngModel)]="formEmail"
+            [disabled]="isSaving"
+            required>
+          </ion-input>
+
+          <ion-input
+            fill="outline"
+            type="password"
+            [label]="
+              editingUser
+                ? 'Nueva contraseña'
+                : 'Contraseña'
+            "
+            labelPlacement="stacked"
+            [placeholder]="
+              editingUser
+                ? 'Dejar vacío para conservarla'
+                : 'Mínimo 6 caracteres'
+            "
+            name="password"
+            [(ngModel)]="formPassword"
+            [disabled]="isSaving">
+          </ion-input>
+
+          <ion-note
+            color="medium"
+            *ngIf="editingUser">
+            La contraseña solo cambiará si escribes
+            una nueva.
+          </ion-note>
+        </div>
+
+        <div class="form-section">
+          <p class="form-section__title">
+            Rol y acceso
+          </p>
+
+          <ion-select
+            fill="outline"
+            label="Rol"
+            labelPlacement="stacked"
+            interface="popover"
+            placeholder="Selecciona un rol"
+            name="role"
+            [(ngModel)]="formRoleId"
+            [disabled]="isSaving"
+            required>
+
+            <ion-select-option
+              *ngFor="let role of assignableRoles"
+              [value]="role.id">
+              {{ role.name }}
+            </ion-select-option>
+          </ion-select>
+
+          <div class="toggle-group">
+
+            <div class="toggle-row">
+              <div class="toggle-row__text">
+                <h3>Usuario confirmado</h3>
+                <p class="text-muted">
+                  Permite iniciar sesión sin confirmar
+                  correo.
+                </p>
+              </div>
+
+              <ion-toggle
+                name="confirmed"
+                [(ngModel)]="formConfirmed"
+                [disabled]="isSaving">
+              </ion-toggle>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-row__text">
+                <h3>Usuario bloqueado</h3>
+                <p class="text-muted">
+                  Impide que la cuenta inicie sesión.
+                </p>
+              </div>
+
+              <ion-toggle
+                color="danger"
+                name="blocked"
+                [(ngModel)]="formBlocked"
+                [disabled]="isSaving">
+              </ion-toggle>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <ion-button
+            type="button"
+            fill="outline"
+            [disabled]="isSaving"
+            (click)="closeForm()">
+            Cancelar
+          </ion-button>
+
+          <ion-button
+            type="submit"
+            class="btn-primary-action"
+            [disabled]="!canSave">
+
+            <ion-spinner
+              name="crescent"
+              *ngIf="isSaving">
+            </ion-spinner>
+
+            <span *ngIf="!isSaving">
+              {{
+                editingUser
+                  ? 'Guardar cambios'
+                  : 'Crear usuario'
+              }}
+            </span>
+          </ion-button>
+        </div>
+      </form>
+    </ion-content>
+  </ng-template>
+</ion-modal>

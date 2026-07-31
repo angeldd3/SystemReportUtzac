@@ -1,0 +1,59 @@
+# ============================================
+# IGNORAR NODE_MODULES (en toda la estructura)
+# ============================================
+**/node_modules/
+
+# ============================================
+# BACKEND - STRAPI V5
+# ============================================
+# Carpetas de compilación y caché (según tu imagen)
+utzac-reports-backend/dist/
+utzac-reports-backend/.strapi/
+utzac-reports-backend/.cache/
+
+# Archivos de entorno (contienen contraseñas/llaves)
+utzac-reports-backend/.env
+
+# Base de datos SQLite (si usas la local)
+utzac-reports-backend/*.sqlite
+utzac-reports-backend/database/*.sqlite
+utzac-reports-backend/data.db
+
+# Archivos de Strapi que se regeneran solos
+utzac-reports-backend/.strapi-updater.json
+
+# Carpeta de archivos subidos (local) - si no quieres subir las imágenes de prueba
+utzac-reports-backend/public/uploads/
+
+# ============================================
+# FRONTEND - IONIC / ANGULAR
+# ============================================
+# Carpetas de compilación y caché (según tu imagen)
+utzac-reports-frontend/.angular/
+utzac-reports-frontend/www/
+utzac-reports-frontend/dist/
+
+# Carpeta de Ionic (se regenera con ionic serve)
+utzac-reports-frontend/.ionic/
+
+# Archivos de coverage de pruebas
+utzac-reports-frontend/coverage/
+
+# ============================================
+# SISTEMA OPERATIVO / EDITORES
+# ============================================
+# Mac
+.DS_Store
+*.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editor Visual Studio Code (opcional, pero recomendado)
+.vscode/
+*.code-workspace
+
+# Editor WebStorm / IntelliJ
+.idea/
+*.iml
