@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../service/auth.service';
 import { FailureReportService } from '../service/failure-report.service';
@@ -24,7 +24,7 @@ import { FailureReport, ReportStatus, AssetType } from '../models/failure-report
   styleUrls: ['./dashboard.page.scss'],
   standalone: false,
 })
-export class DashboardPage implements OnInit {
+export class DashboardPage implements OnInit, OnDestroy {
 
   reports: FailureReport[] = [];
   isLoading = false;
@@ -32,16 +32,73 @@ export class DashboardPage implements OnInit {
 
   constructor(
     private failureReportService: FailureReportService,
-    private router: Router
+    private router: Router,
+    private auth: AuthService
   ) {}
 
-  ngOnInit() {
+  // --------------------------------------------
+  // Encabezado y conteos por estado (diseño UTZAC)
+  // --------------------------------------------
+  readonly listUrl = '/tabs/my-reports';
+
+  get userName(): string {
+    return this.auth.getUser()?.username ?? '';
+  }
+
+  get greeting(): string {
+    const h = new Date().getHours();
+    return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  }
+
+  countOf(estado: string): number {
+    return this.reports.filter(r => r.estado === estado).length;
+  }
+
+  get resolvedTotal(): number {
+    return this.countOf('Resuelto');
+  }
+
+  /** Abre la lista de reportes con un filtro ya aplicado. */
+  openList(filtro: string) {
+    this.router.navigate([this.listUrl], { queryParams: { filtro } });
+  }
+
+  ngOnInit() {}
+
+  // Recarga al entrar a la pantalla (también al regresar
+  // con "atrás") y cada 30 s mientras está visible.
+  private refreshTimer?: ReturnType<typeof setInterval>;
+
+  ionViewWillEnter() {
     this.loadReports();
   }
 
-  loadReports() {
-    this.isLoading = true;
-    this.errorMessage = null;
+  ionViewDidEnter() {
+    this.stopAutoRefresh();
+    this.refreshTimer = setInterval(() => this.loadReports(true), 30000);
+  }
+
+  ionViewWillLeave() {
+    this.stopAutoRefresh();
+  }
+
+  ngOnDestroy() {
+    this.stopAutoRefresh();
+  }
+
+  private stopAutoRefresh() {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+      this.refreshTimer = undefined;
+    }
+  }
+
+  loadReports(silent = false) {
+    // El indicador solo aparece si todavía no hay datos.
+    this.isLoading = !silent && this.reports.length === 0;
+    if (!silent) {
+      this.errorMessage = null;
+    }
 
     this.failureReportService
       .getAll({

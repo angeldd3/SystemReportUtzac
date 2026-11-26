@@ -43,6 +43,10 @@
       ],
       "required": true
     },
+    "descripcion_activo": {
+      "type": "string",
+      "maxLength": 150
+    },
     "especificaciones_equipo": {
       "type": "text"
     },

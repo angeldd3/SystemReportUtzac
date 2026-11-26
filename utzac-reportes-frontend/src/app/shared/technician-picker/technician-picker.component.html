@@ -1,60 +1,56 @@
-<ion-header>
+<ion-header class="u-header">
   <ion-toolbar>
-    <ion-title>Selecciona un técnico</ion-title>
+    <ion-title>Asignar técnico</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()" aria-label="Cerrar">
+        <ion-icon name="close" slot="icon-only" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="u-content">
+  <div class="tp">
+    <p class="tp__hint">Elige quién atenderá este reporte. Se le avisará por WhatsApp si tiene número registrado.</p>
 
-  <div class="loading-state" *ngIf="isLoading">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p class="text-muted">Cargando técnicos...</p>
-  </div>
+    <div class="u-state" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando técnicos…</p>
+    </div>
 
-  <div class="error-state" *ngIf="errorMessage && !isLoading">
-    <ion-icon name="alert-circle-outline"></ion-icon>
-    <p>{{ errorMessage }}</p>
-    <ion-button fill="outline" size="small" (click)="loadTechnicians()">
-      Reintentar
-    </ion-button>
-  </div>
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" (click)="loadTechnicians()">Reintentar</ion-button>
+    </div>
 
-  <div class="technician-grid" *ngIf="!isLoading && !errorMessage">
-    <div
-      *ngFor="let tech of technicians"
-      class="technician-card"
-      [class.technician-card--selected]="isSelected(tech.documentId)"
-      (click)="selectTechnician(tech.documentId)"
-    >
-      <div class="technician-card__avatar">
-        <ion-icon name="person-outline"></ion-icon>
+    <div class="tp__list" role="radiogroup" aria-label="Técnicos" *ngIf="!isLoading && !errorMessage">
+      <button type="button" role="radio" class="tp__item" *ngFor="let tech of technicians"
+              [class.is-on]="isSelected(tech.documentId)" [attr.aria-checked]="isSelected(tech.documentId)"
+              (click)="selectTechnician(tech.documentId)">
+        <span class="person__avatar" aria-hidden="true">{{ (tech.username || '?').charAt(0).toUpperCase() }}</span>
+        <span class="tp__who">
+          <strong>{{ tech.username }}</strong>
+          <small>{{ tech.email }}</small>
+        </span>
+        <span class="tp__radio" aria-hidden="true"></span>
+      </button>
+
+      <div class="u-state" *ngIf="!technicians.length">
+        <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+        <h3>No hay técnicos</h3>
+        <p>Crea una cuenta con rol «Técnico» en Usuarios.</p>
       </div>
-      <span class="technician-card__name">{{ tech.username }}</span>
-      <span class="technician-card__email">{{ tech.email }}</span>
-      <ion-icon
-        *ngIf="isSelected(tech.documentId)"
-        name="checkmark-circle"
-        class="technician-card__check"
-        color="primary"
-      ></ion-icon>
     </div>
   </div>
-
 </ion-content>
 
-<ion-footer>
-  <ion-toolbar>
-    <div class="picker-actions">
-      <ion-button fill="outline" (click)="cancel()">
-        Cancelar
-      </ion-button>
-      <ion-button
-        class="btn-primary-action"
-        [disabled]="!selectedDocumentId"
-        (click)="assign()"
-      >
-        Asignar
-      </ion-button>
-    </div>
-  </ion-toolbar>
+<ion-footer class="tp__footer">
+  <div class="tp__bar">
+    <ion-button fill="outline" (click)="cancel()">Cancelar</ion-button>
+    <ion-button [disabled]="!selectedDocumentId" (click)="assign()">
+      <ion-icon name="person-add-outline" slot="start" aria-hidden="true"></ion-icon>
+      Asignar
+    </ion-button>
+  </div>
 </ion-footer>

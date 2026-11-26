@@ -1,0 +1,259 @@
+// ============================================
+// SHELL.SCSS — marco verde UTZAC
+//   · computadora (≥1024px): barra lateral fija
+//   · celular: barra inferior con 4 secciones
+// ============================================
+
+ion-split-pane {
+  --side-width: 264px;
+  --side-max-width: 264px;
+  --border: 0;
+}
+
+ion-menu.frame {
+  --background: var(--frame);
+  --width: 280px;
+}
+
+.frame__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(18px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--frame);
+  color: var(--frame-ink);
+}
+
+.frame__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 8px 22px;
+
+  strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--frame-ink);
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--frame-ink-2);
+  }
+}
+
+.frame__seal {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.frame__nav {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.frame__group {
+  display: grid;
+  gap: 2px;
+}
+
+.frame__group-title {
+  padding: 0 12px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--frame-ink-2);
+}
+
+.frame__link,
+.frame__me,
+.frame__out {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  font-family: var(--font);
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--frame-ink-2);
+  transition: background-color 140ms ease, color 140ms ease, transform 160ms var(--ease-out);
+
+  ion-icon { flex-shrink: 0; font-size: 20px; }
+
+  &:active { transform: scale(0.98); }
+
+  &.is-on {
+    background: var(--frame-active);
+    color: var(--frame-ink);
+    font-weight: 600;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .frame__link:not(.is-on):hover { color: var(--frame-ink); background: rgba(255, 255, 255, 0.07); }
+  .frame__me:hover, .frame__out:hover { background: rgba(255, 255, 255, 0.08); }
+}
+
+.frame__foot {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.frame__user {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.frame__me {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  text-align: left;
+
+  &.is-on { background: var(--frame-active); }
+}
+
+.frame__avatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--utz-700);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.frame__who {
+  display: grid;
+  min-width: 0;
+
+  strong {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--frame-ink-2);
+  }
+}
+
+.frame__out {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--frame-ink-2);
+
+  ion-icon { font-size: 20px; }
+}
+
+// --------------------------------------------
+// BARRA INFERIOR (celular)
+// --------------------------------------------
+.tabbar {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: 6px 8px env(safe-area-inset-bottom);
+  background: var(--frame);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.08);
+}
+
+.tabbar__item {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  background: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  border-radius: 12px;
+  font: 600 11px/1 var(--font);
+  color: var(--frame-ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease, transform 160ms var(--ease-out);
+
+  ion-icon {
+    width: 48px;
+    height: 28px;
+    padding: 3px 0;
+    border-radius: 999px;
+    font-size: 21px;
+    transition: background-color 160ms ease;
+  }
+
+  &:active { transform: scale(0.95); }
+
+  &.is-on {
+    color: var(--frame-ink);
+
+    ion-icon { background: rgba(255, 255, 255, 0.16); }
+  }
+}
+
+// Deja espacio para la barra inferior
+body.has-tabbar ion-split-pane {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .tabbar { display: none; }
+  body.has-tabbar ion-split-pane { bottom: 0; }
+}

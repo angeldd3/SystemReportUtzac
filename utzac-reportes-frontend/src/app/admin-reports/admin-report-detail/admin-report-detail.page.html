@@ -1,214 +1,128 @@
-<ion-header [translucent]="true">
+<ion-header class="u-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/admin-reports"></ion-back-button>
+      <ion-back-button defaultHref="/tabs/admin-reports" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Detalle del reporte</ion-title>
+    <ion-title>Reporte</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="downloadPdf()" [disabled]="!report || isExportingPdf">
+        <ion-spinner *ngIf="isExportingPdf" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!isExportingPdf" slot="start" name="download-outline" aria-hidden="true"></ion-icon>
+        PDF
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content class="u-content">
+  <div class="u-page">
 
-  <!-- Indicador de carga -->
-  <div class="loading-state" *ngIf="isLoading">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p class="text-muted">Cargando reporte...</p>
-  </div>
-
-  <!-- Mensaje de error -->
-  <div class="error-state" *ngIf="errorMessage && !isLoading">
-    <ion-icon name="alert-circle-outline" class="error-state__icon"></ion-icon>
-    <p>{{ errorMessage }}</p>
-    <ion-button fill="outline" size="small" (click)="loadReport()">
-      Reintentar
-    </ion-button>
-  </div>
-
-  <!-- Contenido del reporte -->
-  <div class="detail-content" *ngIf="report && !isLoading">
-
-    <!-- Encabezado: folio + estado -->
-    <div class="detail-header">
-      <span class="eyebrow">{{ report.folio }}</span>
-      <ion-badge [color]="getStatusColor(report.estado)">
-        {{ getStatusLabel(report.estado) }}
-      </ion-badge>
+    <div class="u-state" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando el reporte…</p>
     </div>
 
-    <h1 class="detail-title">
-      <ion-icon [name]="getAssetIcon(report.tipo_activo)"></ion-icon>
-      {{ report.descripcion_falla }}
-    </h1>
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <h3>No se pudo cargar</h3>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" (click)="loadReport()">Reintentar</ion-button>
+    </div>
 
-    <p class="detail-date">
-      <ion-icon name="calendar-outline"></ion-icon>
-      {{ report.fecha_hora | date: 'dd MMMM yyyy, HH:mm' }}
-    </p>
+    <div class="u-detail" *ngIf="report && !isLoading">
 
-    <hr class="divider" />
+      <header class="u-detail__title">
+        <div class="u-detail__tags">
+          <span class="folio"><small>FOLIO</small>{{ report.folio }}</span>
+          <app-status-chip [estado]="report.estado"></app-status-chip>
+        </div>
+        <h1>{{ report.descripcion_falla }}</h1>
+        <p><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>Levantado el {{ report.fecha_hora | date: "d 'de' MMMM 'de' y, HH:mm" }}</p>
+      </header>
 
-    <!-- Ubicación -->
-    <ion-card class="surface-elevated">
-      <ion-card-header>
-        <ion-card-subtitle>Ubicación</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-item lines="none">
-          <ion-icon name="business-outline" slot="start"></ion-icon>
-          <ion-label>
-            <p class="text-muted">Edificio</p>
-            <h3>{{ report.edificio?.nombre || 'No especificado' }}</h3>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="none" *ngIf="report.departamento">
-          <ion-icon name="navigate-outline" slot="start"></ion-icon>
-          <ion-label>
-            <p class="text-muted">Departamento / Área</p>
-            <h3>{{ report.departamento?.nombre }}</h3>
-          </ion-label>
-        </ion-item>
-      </ion-card-content>
-    </ion-card>
+      <div class="u-detail__main">
+        <section class="u-sheet">
+          <div class="u-sheet__head"><h2>Avance</h2></div>
+          <div class="u-sheet__body"><app-report-track [report]="report"></app-report-track></div>
+        </section>
 
-    <!-- Detalle de la falla -->
-    <ion-card class="surface-elevated">
-      <ion-card-header>
-        <ion-card-subtitle>Detalle de la falla</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-item lines="none">
-          <ion-label>
-            <p class="text-muted">Tipo de activo</p>
-            <h3>{{ report.tipo_activo }}</h3>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="none" *ngIf="report.especificaciones_equipo">
-          <ion-label>
-            <p class="text-muted">Especificaciones del equipo</p>
-            <h3>{{ report.especificaciones_equipo }}</h3>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="none" *ngIf="report.tipo_solicitud">
-          <ion-label>
-            <p class="text-muted">Tipo de solicitud</p>
-            <h3>{{ report.tipo_solicitud?.nombre }}</h3>
-          </ion-label>
-        </ion-item>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Reportante -->
-    <ion-card class="surface-elevated" *ngIf="report.tecnico_asignado">
-      <ion-card-header>
-        <ion-card-subtitle>Reportante</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-item lines="none">
-          <ion-label>
-            <p class="text-muted">Nombre</p>
-            <h3>{{ report.reportante?.username}}</h3>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="none">
-          <ion-label>
-            <p class="text-muted">Email</p>
-            <h3>{{ report.reportante?.email }}</h3>
-          </ion-label>
-        </ion-item>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Técnico asignado -->
-    <ion-card class="surface-elevated" *ngIf="report.tecnico_asignado">
-      <ion-card-header>
-        <ion-card-subtitle>Técnico asignado</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-item lines="none">
-          <ion-label>
-            <p class="text-muted">Nombre</p>
-            <h3>{{ report.tecnico_asignado?.username}}</h3>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="none">
-          <ion-label>
-            <p class="text-muted">Email</p>
-            <h3>{{ report.tecnico_asignado?.email }}</h3>
-          </ion-label>
-        </ion-item>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Atención del técnico (solo si ya hay diagnóstico) -->
-    <ion-card class="surface-elevated" *ngIf="report.diagnostico_tecnico || report.material_requerido">
-      <ion-card-header>
-        <ion-card-subtitle>Atención del técnico</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-item lines="none" *ngIf="report.tecnico_asignado">
-          <ion-icon name="person-outline" slot="start"></ion-icon>
-          <ion-label>
-            <p class="text-muted">Laboratorista</p>
-            <h3>{{ report.tecnico_asignado?.username }}</h3>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="none" *ngIf="report.diagnostico_tecnico">
-          <ion-label>
-            <p class="text-muted">Diagnóstico</p>
-            <h3>{{ report.diagnostico_tecnico }}</h3>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="none" *ngIf="report.material_requerido">
-          <ion-label>
-            <p class="text-muted">Material requerido</p>
-            <h3>{{ report.material_requerido }}</h3>
-          </ion-label>
-        </ion-item>
-      </ion-card-content>
-    </ion-card>
-
-    <!-- Validación de conformidad -->
-    <ion-card class="surface-elevated" *ngIf="report.estado === 'Resuelto'">
-      <ion-card-header>
-        <ion-card-subtitle>Validación de conformidad</ion-card-subtitle>
-      </ion-card-header>
-      <ion-card-content>
-
-        <!-- Ya fue validado -->
-        <div class="validation-done" *ngIf="report.validacion_usuario">
-          <ion-icon name="checkmark-circle" color="success"></ion-icon>
-          <div>
-            <h3>Conformidad confirmada</h3>
-            <p class="text-muted" *ngIf="report.fecha_validacion">
-              {{ report.fecha_validacion | date: 'dd MMMM yyyy, HH:mm' }}
-            </p>
+        <section class="u-sheet">
+          <div class="u-sheet__head"><h2>La falla</h2></div>
+          <div class="u-sheet__body">
+            <dl class="u-dl">
+              <div><dt>Tipo de activo</dt><dd>{{ report.tipo_activo }}<span *ngIf="report.descripcion_activo"> · {{ report.descripcion_activo }}</span></dd></div>
+              <div *ngIf="report.especificaciones_equipo"><dt>Especificaciones</dt><dd>{{ report.especificaciones_equipo }}</dd></div>
+              <div *ngIf="report.tipo_solicitud"><dt>Tipo de solicitud</dt><dd>{{ report.tipo_solicitud?.nombre }}</dd></div>
+              <div><dt>Edificio</dt><dd>{{ report.edificio?.nombre || 'No especificado' }}</dd></div>
+              <div *ngIf="report.departamento"><dt>Departamento / área</dt><dd>{{ report.departamento?.nombre }}</dd></div>
+            </dl>
           </div>
-        </div>
+        </section>
 
-        <!-- Pendiente de validar -->
-        <div class="validation-pending" *ngIf="canValidate">
-          <p class="text-muted">
-            Confirma que el servicio fue realizado correctamente.
-          </p>
-          <ion-button expand="block" class="btn-primary-action" [disabled]="isValidating" (click)="confirmValidation()">
-            <ion-spinner name="crescent" *ngIf="isValidating"></ion-spinner>
-            <span *ngIf="!isValidating">Validar conformidad</span>
-          </ion-button>
-        </div>
+        <section class="u-sheet" *ngIf="report.diagnostico_tecnico || report.material_requerido">
+          <div class="u-sheet__head"><h2>Atención del técnico</h2></div>
+          <div class="u-sheet__body">
+            <dl class="u-dl">
+              <div *ngIf="report.diagnostico_tecnico"><dt>Diagnóstico</dt><dd>{{ report.diagnostico_tecnico }}</dd></div>
+              <div *ngIf="report.material_requerido"><dt>Material requerido</dt><dd>{{ report.material_requerido }}</dd></div>
+            </dl>
+          </div>
+        </section>
+      </div>
 
+      <aside class="u-detail__side">
+        <section class="u-sheet">
+          <div class="u-sheet__head"><h2>Técnico asignado</h2></div>
+          <div class="u-sheet__body detail__assign">
+            <div class="person" *ngIf="report.tecnico_asignado">
+              <span class="person__avatar" aria-hidden="true">{{ (report.tecnico_asignado?.username || '?').charAt(0).toUpperCase() }}</span>
+              <span>
+                <strong>{{ report.tecnico_asignado?.username }}</strong>
+                <small>{{ report.tecnico_asignado?.email }}</small>
+              </span>
+            </div>
+            <p *ngIf="!report.tecnico_asignado" class="detail__muted">Este reporte todavía no tiene técnico. Asígnalo para que empiece su atención.</p>
+            <ion-button *ngIf="report.estado !== 'Resuelto'" expand="block" [fill]="report.tecnico_asignado ? 'outline' : 'solid'" (click)="openTechnicianPicker()">
+              <ion-icon [name]="report.tecnico_asignado ? 'swap-horizontal-outline' : 'person-add-outline'" slot="start" aria-hidden="true"></ion-icon>
+              {{ report.tecnico_asignado?.username ? 'Cambiar técnico' : 'Asignar técnico' }}
+            </ion-button>
+          </div>
+        </section>
 
+        <section class="u-sheet">
+          <div class="u-sheet__head"><h2>Reportante</h2></div>
+          <div class="u-sheet__body">
+            <div class="person">
+              <span class="person__avatar" aria-hidden="true">{{ (report.reportante?.username || '?').charAt(0).toUpperCase() }}</span>
+              <span>
+                <strong>{{ report.reportante?.username || 'Sin dato' }}</strong>
+                <small>{{ report.reportante?.email }}</small>
+              </span>
+            </div>
+          </div>
+        </section>
 
+        <section class="u-sheet" *ngIf="report.estado === 'Resuelto'">
+          <div class="u-sheet__head"><h2>Conformidad</h2></div>
+          <div class="u-sheet__body">
+            <div class="u-notice u-notice--ok" *ngIf="report.validacion_usuario">
+              <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
+              <span>
+                <strong>El usuario confirmó el servicio</strong>
+                <p *ngIf="report.fecha_validacion">{{ report.fecha_validacion | date: "d 'de' MMMM 'de' y, HH:mm" }}</p>
+              </span>
+            </div>
+            <div class="u-notice" *ngIf="canValidate">
+              <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+              <span>
+                <strong>Esperando conformidad</strong>
+                <p>{{ report.reportante?.username || 'El usuario' }} debe confirmar que el servicio quedó bien.</p>
+              </span>
+            </div>
+          </div>
+        </section>
+      </aside>
 
-
-      </ion-card-content>
-    </ion-card>
-
-    <ion-button expand="block" class="btn-primary-action new-report-btn" fill="outline"
-      (click)="openTechnicianPicker()">
-      <ion-icon name="person-outline" slot="start"></ion-icon>
-      {{ report.tecnico_asignado?.username ? 'Cambiar técnico' : 'Selecciona un técnico' }}
-    </ion-button>
+    </div>
   </div>
-
-
 </ion-content>

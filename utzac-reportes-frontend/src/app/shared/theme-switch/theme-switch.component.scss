@@ -1,0 +1,59 @@
+:host { display: block; }
+
+.ts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+
+.ts__opt {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 12px/1 var(--font);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+
+  ion-icon { font-size: 15px; }
+
+  &:active { transform: scale(0.96); }
+
+  &.is-on {
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: var(--shadow-1);
+
+    ion-icon { color: var(--brand-text); }
+  }
+}
+
+// En el marco verde
+.ts--frame {
+  background: rgba(0, 0, 0, 0.16);
+  border-color: rgba(255, 255, 255, 0.12);
+
+  .ts__opt { color: var(--frame-ink-2); }
+
+  .ts__opt.is-on {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--frame-ink);
+    box-shadow: none;
+
+    ion-icon { color: var(--frame-ink); }
+  }
+}
+
+.ts--compact .ts__opt span { display: none; }

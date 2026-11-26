@@ -1,405 +1,136 @@
-<ion-header [translucent]="true">
+<ion-header class="u-header">
   <ion-toolbar>
-
-    <ion-buttons slot="start">
-      <ion-back-button
-        [defaultHref]="defaultBackRoute">
-      </ion-back-button>
-    </ion-buttons>
-
     <ion-title>Mi perfil</ion-title>
-
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-
-  <ion-refresher
-    slot="fixed"
-    (ionRefresh)="loadProfile($event)">
-
-    <ion-refresher-content>
-    </ion-refresher-content>
+<ion-content class="u-content">
+  <ion-refresher slot="fixed" (ionRefresh)="loadProfile($event)">
+    <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <!-- Cargando -->
-  <div
-    class="profile-state"
-    *ngIf="isLoading">
-
-    <ion-spinner name="crescent"></ion-spinner>
-
-    <p class="text-muted">
-      Cargando perfil...
-    </p>
-  </div>
-
-  <!-- Error -->
-  <div
-    class="profile-state profile-state--error"
-    *ngIf="errorMessage && !isLoading">
-
-    <ion-icon
-      name="alert-circle-outline">
-    </ion-icon>
-
-    <h2>No se pudo cargar el perfil</h2>
-
-    <p>
-      {{ errorMessage }}
-    </p>
-
-    <ion-button
-      fill="outline"
-      (click)="loadProfile()">
-      Reintentar
-    </ion-button>
-  </div>
-
-  <div
-    class="profile-content"
-    *ngIf="user && !isLoading && !errorMessage">
-
-    <!-- Encabezado del perfil -->
-    <ion-card class="profile-hero">
-
-      <ion-card-content>
-
-        <div
-          class="profile-avatar"
-          aria-hidden="true">
-          {{ initials }}
-        </div>
-
-        <div class="profile-identity">
-
-          <span class="eyebrow">
-            Cuenta de usuario
-          </span>
-
-          <h1>{{ user.username }}</h1>
-
-          <p>{{ user.email }}</p>
-
-          <div class="profile-badges">
-
-            <ion-badge [color]="roleColor">
-              {{ roleName }}
-            </ion-badge>
-
-            <ion-badge
-              [color]="accountStatusColor">
-              {{ accountStatusLabel }}
-            </ion-badge>
-
-          </div>
-        </div>
-
-      </ion-card-content>
-    </ion-card>
-
-    <div class="profile-grid">
-
-      <!-- Datos personales -->
-      <ion-card class="profile-card">
-
-        <ion-card-header>
-
-          <div class="profile-card__heading">
-
-            <div class="profile-card__icon">
-              <ion-icon
-                name="person-outline">
-              </ion-icon>
-            </div>
-
-            <div>
-              <ion-card-title>
-                Información personal
-              </ion-card-title>
-
-              <ion-card-subtitle>
-                Datos de tu cuenta
-              </ion-card-subtitle>
-            </div>
-
-          </div>
-
-        </ion-card-header>
-
-        <ion-card-content>
-
-          <form
-            class="profile-form"
-            (ngSubmit)="saveProfile()">
-
-            <ion-input
-              class="profile-input"
-              mode="md"
-              fill="outline"
-              label="Nombre de usuario"
-              labelPlacement="stacked"
-              placeholder="Escribe tu nombre de usuario"
-              autocomplete="username"
-              name="username"
-              [(ngModel)]="formUsername"
-              [maxlength]="50"
-              [disabled]="isSavingProfile"
-              required>
-            </ion-input>
-
-            <ion-note
-              color="danger"
-              *ngIf="
-                formUsername.length > 0 &&
-                formUsername.trim().length < 3
-              ">
-              El nombre debe tener al menos 3 caracteres.
-            </ion-note>
-
-            <ion-input
-              class="profile-input"
-              mode="md"
-              fill="outline"
-              type="email"
-              label="Correo electrónico"
-              labelPlacement="stacked"
-              placeholder="usuario@example.com"
-              autocomplete="email"
-              name="email"
-              [(ngModel)]="formEmail"
-              [maxlength]="120"
-              [disabled]="isSavingProfile"
-              required>
-            </ion-input>
-
-            <ion-note
-              color="danger"
-              *ngIf="
-                formEmail.length > 0 &&
-                !isEmailValid
-              ">
-              Ingresa un correo electrónico válido.
-            </ion-note>
-
-            <div class="profile-readonly-grid">
-
-              <div class="profile-readonly-item">
-
-                <ion-icon
-                  name="shield-checkmark-outline">
-                </ion-icon>
-
-                <div>
-                  <span>Rol</span>
-                  <strong>{{ roleName }}</strong>
-                </div>
-
-              </div>
-
-              <div class="profile-readonly-item">
-
-                <ion-icon
-                  name="checkmark-circle-outline">
-                </ion-icon>
-
-                <div>
-                  <span>Correo confirmado</span>
-
-                  <strong>
-                    {{
-                      user.confirmed
-                        ? 'Sí'
-                        : 'No'
-                    }}
-                  </strong>
-                </div>
-
-              </div>
-
-            </div>
-
-            <ion-button
-              type="submit"
-              expand="block"
-              class="btn-primary-action profile-submit"
-              [disabled]="!canSaveProfile">
-
-              <ion-spinner
-                name="crescent"
-                *ngIf="isSavingProfile">
-              </ion-spinner>
-
-              <ion-icon
-                name="save-outline"
-                slot="start"
-                *ngIf="!isSavingProfile">
-              </ion-icon>
-
-              <span *ngIf="!isSavingProfile">
-                Guardar cambios
-              </span>
-
-            </ion-button>
-
-          </form>
-
-        </ion-card-content>
-      </ion-card>
-
-      <!-- Seguridad -->
-      <ion-card
-        class="profile-card profile-card--security">
-
-        <ion-card-header>
-
-          <div class="profile-card__heading">
-
-            <div
-              class="profile-card__icon
-                     profile-card__icon--secondary">
-
-              <ion-icon
-                name="lock-closed-outline">
-              </ion-icon>
-            </div>
-
-            <div>
-              <ion-card-title>
-                Seguridad
-              </ion-card-title>
-
-              <ion-card-subtitle>
-                Cambiar contraseña
-              </ion-card-subtitle>
-            </div>
-
-          </div>
-
-        </ion-card-header>
-
-        <ion-card-content>
-
-          <form
-            class="profile-form"
-            (ngSubmit)="changePassword()">
-
-            <ion-input
-              class="profile-input"
-              mode="md"
-              fill="outline"
-              type="password"
-              label="Contraseña actual"
-              labelPlacement="stacked"
-              placeholder="Escribe tu contraseña actual"
-              autocomplete="current-password"
-              name="currentPassword"
-              [(ngModel)]="currentPassword"
-              [disabled]="isChangingPassword"
-              required>
-
-              <ion-input-password-toggle
-                slot="end"
-                color="medium">
-              </ion-input-password-toggle>
-
-            </ion-input>
-
-            <ion-input
-              class="profile-input"
-              mode="md"
-              fill="outline"
-              type="password"
-              label="Nueva contraseña"
-              labelPlacement="stacked"
-              placeholder="Escribe una nueva contraseña"
-              autocomplete="new-password"
-              name="newPassword"
-              [(ngModel)]="newPassword"
-              [disabled]="isChangingPassword"
-              required>
-
-              <ion-input-password-toggle
-                slot="end"
-                color="medium">
-              </ion-input-password-toggle>
-
-            </ion-input>
-
-            <ion-input
-              class="profile-input"
-              mode="md"
-              fill="outline"
-              type="password"
-              label="Confirmar nueva contraseña"
-              labelPlacement="stacked"
-              placeholder="Repite la nueva contraseña"
-              autocomplete="new-password"
-              name="passwordConfirmation"
-              [(ngModel)]="passwordConfirmation"
-              [disabled]="isChangingPassword"
-              required>
-
-              <ion-input-password-toggle
-                slot="end"
-                color="medium">
-              </ion-input-password-toggle>
-
-            </ion-input>
-
-            <ion-note
-              color="danger"
-              *ngIf="
-                passwordConfirmation.length > 0 &&
-                !passwordsMatch
-              ">
-              Las nuevas contraseñas no coinciden.
-            </ion-note>
-
-            <div class="security-note">
-
-              <ion-icon
-                name="information-circle-outline">
-              </ion-icon>
-
-              <p>
-                Al cambiar tu contraseña recibirás un nuevo
-                token de sesión automáticamente.
-              </p>
-
-            </div>
-
-            <ion-button
-              type="submit"
-              expand="block"
-              fill="outline"
-              color="secondary"
-              class="profile-submit"
-              [disabled]="!canChangePassword">
-
-              <ion-spinner
-                name="crescent"
-                *ngIf="isChangingPassword">
-              </ion-spinner>
-
-              <ion-icon
-                name="key-outline"
-                slot="start"
-                *ngIf="!isChangingPassword">
-              </ion-icon>
-
-              <span *ngIf="!isChangingPassword">
-                Cambiar contraseña
-              </span>
-
-            </ion-button>
-
-          </form>
-
-        </ion-card-content>
-      </ion-card>
-
+  <div class="u-page">
+
+    <div class="u-state" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando tu perfil…</p>
     </div>
-  </div>
 
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <h3>No se pudo cargar tu perfil</h3>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" (click)="loadProfile()">Reintentar</ion-button>
+    </div>
+
+    <ng-container *ngIf="user && !isLoading && !errorMessage">
+
+      <!-- Credencial -->
+      <section class="u-sheet card">
+        <div class="card__band">
+          <img src="assets/img/logo-utzac.jpg" alt="" width="34" height="34" />
+          <span>Universidad Tecnológica del Estado de Zacatecas</span>
+        </div>
+        <div class="card__body">
+          <span class="card__avatar" aria-hidden="true">{{ initials }}</span>
+          <div class="card__id">
+            <h1>{{ user.username }}</h1>
+            <p>{{ user.email }}</p>
+            <div class="card__tags">
+              <span class="card__tag">{{ roleName }}</span>
+              <span class="card__tag" [class.card__tag--off]="accountStatusLabel !== 'Activo'">{{ accountStatusLabel }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="profile__grid">
+
+        <section class="u-sheet">
+          <div class="u-sheet__head">
+            <div><h2>Tus datos</h2><p>Así te verán los técnicos y el administrador.</p></div>
+          </div>
+          <form class="u-sheet__body profile__form" (ngSubmit)="saveProfile()">
+            <div class="u-field" [class.is-invalid]="formUsername.length > 0 && formUsername.trim().length < 3">
+              <label for="pf-user">Nombre de usuario</label>
+              <input id="pf-user" class="u-input" name="username" autocomplete="username" maxlength="50"
+                     [(ngModel)]="formUsername" [disabled]="isSavingProfile" required />
+              <small *ngIf="formUsername.length > 0 && formUsername.trim().length < 3">Escribe al menos 3 caracteres.</small>
+            </div>
+
+            <div class="u-field" [class.is-invalid]="formEmail.length > 0 && !isEmailValid">
+              <label for="pf-mail">Correo electrónico</label>
+              <input id="pf-mail" class="u-input" type="email" name="email" autocomplete="email" maxlength="120"
+                     [(ngModel)]="formEmail" [disabled]="isSavingProfile" required />
+              <small *ngIf="formEmail.length > 0 && !isEmailValid">Escribe un correo válido, por ejemplo nombre@utzac.edu.mx.</small>
+            </div>
+
+            <div class="u-field" [class.is-invalid]="!isTelefonoValid">
+              <label for="pf-tel">WhatsApp para alertas</label>
+              <input id="pf-tel" class="u-input" type="tel" inputmode="tel" name="telefono" autocomplete="tel" maxlength="20"
+                     placeholder="492 123 4567" [(ngModel)]="formTelefono" [disabled]="isSavingProfile" />
+              <small>{{ isTelefonoValid ? 'Opcional. Aquí te avisaremos cuando tus reportes cambien.' : 'El número debe tener al menos 10 dígitos.' }}</small>
+            </div>
+
+            <dl class="u-dl profile__ro">
+              <div><dt>Rol</dt><dd>{{ roleName }}</dd></div>
+              <div><dt>Correo confirmado</dt><dd>{{ user.confirmed ? 'Sí' : 'No' }}</dd></div>
+            </dl>
+
+            <ion-button type="submit" [disabled]="!canSaveProfile">
+              <ion-spinner name="crescent" *ngIf="isSavingProfile" slot="start"></ion-spinner>
+              <ion-icon name="save-outline" slot="start" *ngIf="!isSavingProfile" aria-hidden="true"></ion-icon>
+              Guardar cambios
+            </ion-button>
+          </form>
+        </section>
+
+        <div class="profile__side">
+          <section class="u-sheet">
+            <div class="u-sheet__head">
+              <div><h2>Contraseña</h2><p>Cámbiala si crees que alguien más la conoce.</p></div>
+            </div>
+            <form class="u-sheet__body profile__form" (ngSubmit)="changePassword()">
+              <div class="u-field">
+                <label for="pf-cur">Contraseña actual</label>
+                <input id="pf-cur" class="u-input" type="password" name="currentPassword" autocomplete="current-password"
+                       [(ngModel)]="currentPassword" [disabled]="isChangingPassword" required />
+              </div>
+              <div class="u-field">
+                <label for="pf-new">Nueva contraseña</label>
+                <input id="pf-new" class="u-input" type="password" name="newPassword" autocomplete="new-password"
+                       [(ngModel)]="newPassword" [disabled]="isChangingPassword" required />
+              </div>
+              <div class="u-field" [class.is-invalid]="passwordConfirmation.length > 0 && !passwordsMatch">
+                <label for="pf-rep">Repite la nueva contraseña</label>
+                <input id="pf-rep" class="u-input" type="password" name="passwordConfirmation" autocomplete="new-password"
+                       [(ngModel)]="passwordConfirmation" [disabled]="isChangingPassword" required />
+                <small *ngIf="passwordConfirmation.length > 0 && !passwordsMatch">Las contraseñas no coinciden.</small>
+              </div>
+              <ion-button type="submit" fill="outline" [disabled]="!canChangePassword">
+                <ion-spinner name="crescent" *ngIf="isChangingPassword" slot="start"></ion-spinner>
+                <ion-icon name="key-outline" slot="start" *ngIf="!isChangingPassword" aria-hidden="true"></ion-icon>
+                Cambiar contraseña
+              </ion-button>
+            </form>
+          </section>
+
+          <section class="u-sheet">
+            <div class="u-sheet__head">
+              <div><h2>Apariencia</h2><p>Tema claro, oscuro o el de tu dispositivo.</p></div>
+            </div>
+            <div class="u-sheet__body">
+              <app-theme-switch></app-theme-switch>
+            </div>
+          </section>
+
+          <ion-button fill="outline" color="danger" expand="block" class="profile__out" (click)="logout()">
+            <ion-icon name="log-out-outline" slot="start" aria-hidden="true"></ion-icon>
+            Cerrar sesión
+          </ion-button>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
 </ion-content>

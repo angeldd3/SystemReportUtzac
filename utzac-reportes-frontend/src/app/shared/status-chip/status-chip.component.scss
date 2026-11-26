@@ -1,0 +1,25 @@
+:host { display: inline-flex; flex-shrink: 0; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font: 600 12px/1.2 var(--font);
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.chip--asig { color: var(--st-asig); background: var(--st-asig-bg); border-color: var(--st-asig-line); }
+.chip--proc { color: var(--st-proc); background: var(--st-proc-bg); border-color: var(--st-proc-line); }
+.chip--pend { color: var(--st-pend); background: var(--st-pend-bg); border-color: var(--st-pend-line); }
+.chip--res { color: var(--st-res); background: var(--st-res-bg); border-color: var(--st-res-line); }

@@ -1,0 +1,159 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="homeUrl"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Bitácora de soporte</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="downloadPdf()" [disabled]="isExportingPdf || isLoading">
+        <ion-spinner *ngIf="isExportingPdf" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!isExportingPdf" slot="start" name="download-outline"></ion-icon>
+        <span *ngIf="!isExportingPdf">PDF</span>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="load(); $event.target.complete()">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="soporte-content">
+    <div class="soporte-heading">
+      <span class="eyebrow">Formato SOPORTE TÉCNICO</span>
+      <p class="text-muted">
+        Registra cada servicio atendido. El PDF incluye los registros que se ven en pantalla.
+      </p>
+    </div>
+
+    <div class="soporte-filters">
+      <ion-searchbar placeholder="Buscar por persona, servicio o departamento" [debounce]="250"
+        [(ngModel)]="searchTerm"></ion-searchbar>
+      <ion-select class="soporte-filters__month" fill="outline" label="Mes" labelPlacement="stacked"
+        interface="popover" [(ngModel)]="selectedMonth">
+        <ion-select-option value="todos">Todos</ion-select-option>
+        <ion-select-option *ngFor="let m of months" [value]="m.value">{{ m.label }}</ion-select-option>
+      </ion-select>
+    </div>
+
+    <div class="loading-state" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p class="text-muted">Cargando bitácora...</p>
+    </div>
+
+    <div class="error-state" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="alert-circle-outline" class="error-state__icon"></ion-icon>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" size="small" (click)="load()">Reintentar</ion-button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+      <ion-card class="bitacora-card" *ngFor="let e of filteredEntries">
+        <ion-card-header>
+          <div class="bitacora-card__top">
+            <ion-card-subtitle>No. {{ e.consecutivo }} · {{ e.fecha | date: 'dd/MM/yyyy' : 'UTC' }}</ion-card-subtitle>
+            <ion-badge color="medium">{{ medioLabel(e.medio_solicitud) }}</ion-badge>
+          </div>
+          <ion-card-title class="bitacora-card__title">{{ e.solicitante_nombre }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="bitacora-card__service">{{ e.servicio_realizado }}</p>
+          <div class="report-card__meta">
+            <span class="report-card__meta-item" *ngIf="departamentoDe(e)">
+              <ion-icon name="business-outline"></ion-icon>{{ departamentoDe(e) }}
+            </span>
+            <span class="report-card__meta-item" *ngIf="isAdmin && e.laboratorista">
+              <ion-icon name="person-outline"></ion-icon>{{ e.laboratorista.username }}
+            </span>
+            <span class="report-card__meta-item">
+              <ion-icon [name]="e.firma_conformidad ? 'checkmark-circle-outline' : 'time-outline'"></ion-icon>
+              {{ e.firma_conformidad ? 'Firmó de conformidad' : 'Sin firma de conformidad' }}
+            </span>
+          </div>
+          <div class="report-card__actions">
+            <ion-button size="small" fill="outline" (click)="openEdit(e)">
+              <ion-icon slot="start" name="create-outline"></ion-icon>Editar
+            </ion-button>
+            <ion-button size="small" fill="clear" color="danger" (click)="confirmDelete(e)">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>Eliminar
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <div class="empty-state" *ngIf="filteredEntries.length === 0">
+        <ion-icon name="book-outline" class="empty-state__icon"></ion-icon>
+        <h3>Sin servicios registrados</h3>
+        <p class="text-muted">Usa el botón + para registrar el primer servicio.</p>
+      </div>
+    </ng-container>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="openCreate()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <!-- Formulario -->
+  <ion-modal [isOpen]="isFormOpen" (didDismiss)="isFormOpen = false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>{{ editingId ? 'Editar servicio' : 'Registrar servicio' }}</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeForm()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div class="bitacora-form">
+          <ion-input fill="outline" type="date" label="Fecha" labelPlacement="stacked" name="fecha"
+            [(ngModel)]="form.fecha"></ion-input>
+
+          <ion-input fill="outline" label="Persona que solicita el servicio" labelPlacement="stacked"
+            placeholder="Nombre completo" name="solicitante" [maxlength]="150"
+            [(ngModel)]="form.solicitante_nombre"></ion-input>
+
+          <ion-select fill="outline" label="Dirección o departamento" labelPlacement="stacked"
+            placeholder="Selecciona del catálogo" interface="popover" name="departamento"
+            [(ngModel)]="form.departamento">
+            <ion-select-option [value]="null">Otro (escribir)</ion-select-option>
+            <ion-select-option *ngFor="let d of departamentos" [value]="d.documentId">{{ d.nombre }}</ion-select-option>
+          </ion-select>
+
+          <ion-input *ngIf="!form.departamento" fill="outline" label="Escribe la dirección o departamento"
+            labelPlacement="stacked" placeholder="Ej. Inglés" name="direccion" [maxlength]="150"
+            [(ngModel)]="form.direccion_departamento"></ion-input>
+
+          <ion-textarea fill="outline" label="Servicio realizado" labelPlacement="stacked"
+            placeholder="Ej. Diagnóstico, revisión de equipo" name="servicio" [autoGrow]="true" [rows]="3"
+            [(ngModel)]="form.servicio_realizado"></ion-textarea>
+
+          <div class="bitacora-form__label">Tipo de solicitud</div>
+          <div class="medio-options">
+            <ion-button *ngFor="let m of medios" size="small"
+              [fill]="form.medio_solicitud === m.value ? 'solid' : 'outline'"
+              (click)="form.medio_solicitud = m.value">
+              <ion-icon slot="start"
+                [name]="form.medio_solicitud === m.value ? 'radio-button-on-outline' : 'radio-button-off-outline'"></ion-icon>
+              {{ m.label }}
+            </ion-button>
+          </div>
+
+          <ion-item lines="none" class="bitacora-form__toggle">
+            <ion-toggle [(ngModel)]="form.firma_conformidad" name="firma" justify="space-between">
+              Firma de conformidad del solicitante
+            </ion-toggle>
+          </ion-item>
+
+          <ion-button expand="block" [disabled]="!canSave || isSaving" (click)="save()">
+            <ion-spinner *ngIf="isSaving" name="crescent"></ion-spinner>
+            <span *ngIf="!isSaving">{{ editingId ? 'Guardar cambios' : 'Registrar' }}</span>
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

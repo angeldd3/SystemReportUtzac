@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { NavController } from '@ionic/angular';
 import { ToastController, LoadingController } from '@ionic/angular';
 import { FailureReportService } from '../service/failure-report.service';
 import { AssetType, CreateFailureReportPayload } from '../models/failure-report.model';
@@ -56,6 +57,7 @@ export class NewReportPage implements OnInit {
   // Paso 2
   selectedTipoActivo: AssetType | '' = '';
   especificacionesEquipo: string = '';
+  descripcionActivo: string = '';
   descripcionFalla: string = '';
   selectedTipoSolicitudId: string = '';
 
@@ -84,10 +86,30 @@ export class NewReportPage implements OnInit {
     private router: Router,
     private toastController: ToastController,
     private loadingController: LoadingController,
+    private navCtrl: NavController,
   ) {}
 
-  ngOnInit() {
+  ngOnInit() {}
+
+  // Cada vez que se entra: catálogos actualizados y
+  // formulario limpio.
+  ionViewWillEnter() {
+    if (!this.isSubmitting) {
+      this.resetForm();
+    }
     this.loadCatalogs();
+  }
+
+  private resetForm(): void {
+    this.currentStep = 1;
+    this.selectedEdificioId = '';
+    this.selectedDepartamentoId = '';
+    this.selectedTipoActivo = '';
+    this.especificacionesEquipo = '';
+    this.descripcionActivo = '';
+    this.descripcionFalla = '';
+    this.selectedTipoSolicitudId = '';
+    this.errorMessage = null;
   }
 
   // --------------------------------------------
@@ -171,6 +193,7 @@ export class NewReportPage implements OnInit {
       case 2:
         return (
           !!this.selectedTipoActivo &&
+          !!this.descripcionActivo.trim() &&
           !!this.descripcionFalla.trim() &&
           !!this.selectedTipoSolicitudId
         );
@@ -199,6 +222,16 @@ export class NewReportPage implements OnInit {
 
   get tipoSolicitudNombre(): string {
     return this.tiposSolicitud.find(t => t.documentId === this.selectedTipoSolicitudId)?.nombre ?? '—';
+  }
+
+  // Texto de ayuda según el tipo de activo elegido
+  get descripcionActivoPlaceholder(): string {
+    switch (this.selectedTipoActivo) {
+      case 'Equipo': return 'Ej. Computadora de escritorio, proyector, impresora';
+      case 'Mobiliario': return 'Ej. Silla, mesa, pizarrón';
+      case 'Instalaciones': return 'Ej. Contacto eléctrico, lámpara, puerta';
+      default: return '';
+    }
   }
 
   get tipoActivoLabel(): string {
@@ -230,6 +263,7 @@ const payload: CreateFailureReportPayload = {
   folio,
   fecha_hora: now,
   tipo_activo: this.selectedTipoActivo as AssetType,
+  descripcion_activo: this.descripcionActivo.trim(),
   especificaciones_equipo: this.especificacionesEquipo.trim() || undefined,
   descripcion_falla: this.descripcionFalla.trim(),
   estado: 'Pendiente_Asignacion',
@@ -243,7 +277,10 @@ this.failureReportService.create(payload).subscribe({
         await loading.dismiss();
         this.isSubmitting = false;
         await this.showToast(`Reporte ${folio} enviado correctamente.`, 'success');
-        this.router.navigate(['/tabs/my-reports']);
+        this.resetForm();
+        // replaceUrl: el formulario sale del historial, así
+        // "atrás" regresa al inicio y no a "Enviar reporte".
+        this.router.navigate(['/tabs/my-reports'], { replaceUrl: true });
       },
       error: async (err) => {
         console.error('Error al crear el reporte:', err);
@@ -281,6 +318,7 @@ this.failureReportService.create(payload).subscribe({
   // Cancelar y volver al dashboard
   // --------------------------------------------
   cancel() {
-    this.router.navigate(['tabs/dashboard']);
+    this.resetForm();
+    this.navCtrl.navigateBack('/tabs/dashboard');
   }
 }

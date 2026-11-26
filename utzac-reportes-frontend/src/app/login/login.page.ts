@@ -57,7 +57,9 @@ export class LoginPage {
           this.isLoading = false;
           const msg = err.status === 400
             ? 'Correo o contraseña incorrectos.'
-            : 'No se pudo conectar. Intenta más tarde.';
+            : err.status === 0
+              ? 'No se pudo conectar con el servidor. Verifica que Strapi esté encendido.'
+              : 'No se pudo iniciar sesión. Intenta de nuevo.';
           this.showToast(msg, 'danger');
         },
       });

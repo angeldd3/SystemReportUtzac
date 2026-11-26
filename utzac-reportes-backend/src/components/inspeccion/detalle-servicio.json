@@ -2,15 +2,13 @@
   "collectionName": "components_inspeccion_detalle_servicios",
   "info": {
     "displayName": "Detalle Servicio",
+    "description": "Renglón del formato de inspección: actividad y revisión por día",
     "icon": "check"
   },
   "options": {},
   "attributes": {
-    "servicio": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::catalogo-servicio-inspeccion.catalogo-servicio-inspeccion"
-    },
+    "numero": { "type": "integer" },
+    "actividad": { "type": "string", "required": true },
     "lunes": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },
     "martes": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },
     "miercoles": { "type": "enumeration", "enum": ["OK", "Falla", "No_aplica"] },

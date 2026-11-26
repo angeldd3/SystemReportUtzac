@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FailureReportService } from '../../service/failure-report.service';
 import { FailureReport, ReportStatus, AssetType } from '../../models/failure-report.model';
+import { ReportPdfService } from '../../service/report-pdf.service';
 
 // ============================================
 // REPORT-DETAIL.PAGE.TS
@@ -32,13 +33,15 @@ export class ReportDetailPage implements OnInit {
   // Estado del botón de validar (loading propio,
   // distinto al loading general de la carga inicial)
   isValidating = false;
+  isExportingPdf = false;
 
   private documentId: string = '';
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private failureReportService: FailureReportService
+    private failureReportService: FailureReportService,
+    private reportPdfService: ReportPdfService
   ) {}
 
   ngOnInit() {
@@ -48,12 +51,19 @@ export class ReportDetailPage implements OnInit {
       this.errorMessage = 'No se especificó un reporte válido.';
       return;
     }
+  }
 
-    this.loadReport();
+  // Se recarga cada vez que se entra a la pantalla,
+  // incluso al regresar con el botón "atrás".
+  ionViewWillEnter() {
+    if (this.documentId) {
+      this.loadReport();
+    }
   }
 
   loadReport() {
-    this.isLoading = true;
+    // Solo muestra el indicador en la primera carga.
+    this.isLoading = !this.report;
     this.errorMessage = null;
 
     this.failureReportService
@@ -106,6 +116,24 @@ export class ReportDetailPage implements OnInit {
 
   goBack() {
     this.router.navigate(['/tabs/my-reports']);
+  }
+
+  // Descarga el reporte en PDF (formato FAF)
+  async downloadPdf(): Promise<void> {
+    if (!this.report || this.isExportingPdf) {
+      return;
+    }
+
+    this.isExportingPdf = true;
+
+    try {
+      await this.reportPdfService.downloadReport(this.report);
+    } catch (error) {
+      console.error('Error al generar el PDF:', error);
+      this.errorMessage = 'No se pudo generar el PDF.';
+    } finally {
+      this.isExportingPdf = false;
+    }
   }
 
   getStatusColor(estado: ReportStatus): string {

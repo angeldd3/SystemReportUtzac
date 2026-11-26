@@ -1,112 +1,122 @@
-<ion-header [translucent]="true">
+<ion-header class="u-header">
   <ion-toolbar>
-    <ion-title>Panel Técnico</ion-title>
-    <app-logout-button slot="end"></app-logout-button>
+    <ion-title>Inicio</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Panel Aministrador</ion-title>
-      
-    </ion-toolbar>
-  </ion-header>
-
+<ion-content class="u-content">
   <ion-refresher slot="fixed" (ionRefresh)="loadReports(); $event.target.complete()">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <!-- Indicador de carga -->
-  <div class="loading-state" *ngIf="isLoading">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p class="text-muted">Cargando tu resumen...</p>
-  </div>
+  <div class="u-page">
 
-  <!-- Mensaje de error -->
-  <div class="error-state" *ngIf="errorMessage && !isLoading">
-    <ion-icon name="alert-circle-outline" class="error-state__icon"></ion-icon>
-    <p>{{ errorMessage }}</p>
-    <ion-button fill="outline" size="small" (click)="loadReports()">
-      Reintentar
-    </ion-button>
-  </div>
-
-  <div class="dashboard-content" *ngIf="!isLoading && !errorMessage">
-
-
-
-    <!-- Tarjetas resumen -->
-    <div class="summary-grid">
-      <div class="summary-card">
-        <span class="summary-card__value">{{ totalReports }}</span>
-        <span class="summary-card__label">Total</span>
-      </div>
-      <div class="summary-card summary-card--warning">
-        <span class="summary-card__value">{{ pendingCount }}</span>
-        <span class="summary-card__label">Pendientes</span>
-      </div>
-      <div class="summary-card summary-card--secondary">
-        <span class="summary-card__value">{{ inProgressCount }}</span>
-        <span class="summary-card__label">En proceso</span>
-      </div>
-      <div class="summary-card summary-card--success">
-        <span class="summary-card__value">{{ resolvedCount }}</span>
-        <span class="summary-card__label">Resueltos</span>
-      </div>
+    <div class="u-state" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando tus reportes…</p>
     </div>
 
-    <!-- Acceso directo a nuevo reporte -->
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <h3>No se pudo cargar</h3>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" (click)="loadReports()">Reintentar</ion-button>
+    </div>
 
+    <ng-container *ngIf="!isLoading && !errorMessage">
 
-    <!-- Reportes recientes -->
-    <div class="recent-section">
-      <div class="recent-section__header">
-        <h2>Reportes recientes</h2>
-        <ion-button fill="clear" size="small" (click)="goToMyReports()">
-          Ver todos
+      <div class="u-hello">
+        <div>
+          <h1>{{ greeting }}<span *ngIf="userName">, {{ userName }}</span></h1>
+          <p *ngIf="activeCount">Tienes {{ activeCount === 1 ? '1 reporte' : activeCount + ' reportes' }} por atender.</p>
+          <p *ngIf="!activeCount">No tienes reportes por atender en este momento.</p>
+        </div>
+        <ion-button size="large" class="home__cta" (click)="goToMyReports()">
+          <ion-icon name="construct-outline" slot="start" aria-hidden="true"></ion-icon>
+          Atender reportes
         </ion-button>
       </div>
 
-      <ion-card
-        *ngFor="let report of recentReports"
-        class="report-card"
-        [ngClass]="getStatusCardClass(report.estado)"
-        button="true"
-        (click)="goToDetail(report.documentId)"
-      >
-        <ion-card-header>
-          <div class="report-card__top-row">
-            <ion-card-subtitle>{{ report.folio }}</ion-card-subtitle>
-            <ion-badge [color]="getStatusColor(report.estado)">
-              {{ getStatusLabel(report.estado) }}
-            </ion-badge>
+      <section class="u-sheet u-progress" aria-label="Avance de tus reportes asignados">
+        <div class="u-progress__seal">
+          <app-seal-ring [value]="resolvedTotal" [total]="totalReports"></app-seal-ring>
+          <div>
+            <h2>Reportes asignados</h2>
+            <p *ngIf="totalReports">Has resuelto {{ resolvedTotal }} de {{ totalReports }}. Toca un estado para verlos.</p>
+            <p *ngIf="!totalReports">Aquí verás el avance cuando te asignen reportes.</p>
           </div>
-          <ion-card-title class="report-card__title">
-            <ion-icon
-              [name]="getAssetIcon(report.tipo_activo)"
-              class="report-card__asset-icon"
-            ></ion-icon>
-            {{ report.descripcion_falla }}
-          </ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <span class="report-card__meta-item">
-            <ion-icon name="calendar-outline"></ion-icon>
-            {{ report.fecha_hora | date: 'dd MMM yyyy, HH:mm' }}
-          </span>
-        </ion-card-content>
-      </ion-card>
+        </div>
+        <div class="u-counts">
+          <button type="button" class="u-count u-count--proc" (click)="openList('proceso')">
+            <span>En proceso</span><strong>{{ countOf('En_Proceso') }}</strong>
+          </button>
+          <button type="button" class="u-count u-count--pend" (click)="openList('pendientes')">
+            <span>Pendientes</span><strong>{{ countOf('Pendiente') }}</strong>
+          </button>
+          <button type="button" class="u-count u-count--res" (click)="openList('resueltos')">
+            <span>Resueltos</span><strong>{{ countOf('Resuelto') }}</strong>
+          </button>
+          <button type="button" class="u-count" (click)="openList('todos')">
+            <span>Total</span><strong>{{ totalReports }}</strong>
+          </button>
+        </div>
+      </section>
 
-      <!-- Estado vacío -->
-      <div class="empty-state" *ngIf="recentReports.length === 0">
-        <ion-icon name="document-text-outline" class="empty-state__icon"></ion-icon>
-        <h3>Aún no tienes reportes</h3>
-        <p class="text-muted">Levanta tu primer reporte de falla aquí.</p>
-      </div>
-    </div>
+      <section class="u-section">
+        <div class="u-section__head">
+          <h2>Mis apartados</h2>
+        </div>
+        <div class="u-sheet u-links">
+          <button type="button" class="u-linkrow" (click)="goToMyReports()">
+            <ion-icon name="construct-outline" aria-hidden="true"></ion-icon>
+            <span>
+              <strong>Reportes de falla</strong>
+              <small>Cambia el estado, registra diagnóstico y material, y descarga tu bitácora de soporte técnico.</small>
+            </span>
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </button>
+          <button type="button" class="u-linkrow" (click)="goTo('/tabs/inspeccion')">
+            <ion-icon name="checkbox-outline" aria-hidden="true"></ion-icon>
+            <span>
+              <strong>Inspección semanal</strong>
+              <small>Revisa los servicios de lunes a viernes y genera el formato en PDF.</small>
+            </span>
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+      </section>
 
+      <section class="u-section">
+        <div class="u-section__head">
+          <h2>Reportes recientes</h2>
+          <button type="button" class="u-link" (click)="goToMyReports()">Ver todos</button>
+        </div>
+        <div class="u-sheet">
+          <ul class="rrows" *ngIf="recentReports.length">
+            <li class="rrow" *ngFor="let report of recentReports" role="button" tabindex="0"
+                (click)="goToDetail(report.documentId)" (keydown.enter)="goToDetail(report.documentId)">
+              <div class="rrow__top">
+                <span class="folio">{{ report.folio }}</span>
+                <app-status-chip [estado]="report.estado"></app-status-chip>
+              </div>
+              <div class="rrow__title">
+                <ion-icon [name]="getAssetIcon(report.tipo_activo)" aria-hidden="true"></ion-icon>
+                <span>{{ report.descripcion_falla }}</span>
+              </div>
+              <div class="rrow__meta">
+                <span><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>{{ report.fecha_hora | date: 'd MMM y, HH:mm' }}</span>
+                <span *ngIf="report.edificio?.nombre"><ion-icon name="business-outline" aria-hidden="true"></ion-icon>{{ report.edificio?.nombre }}</span>
+              </div>
+            </li>
+          </ul>
+          <div class="u-state" *ngIf="!recentReports.length">
+            <ion-icon name="file-tray-outline" aria-hidden="true"></ion-icon>
+            <h3>Sin reportes asignados</h3>
+            <p>Cuando el administrador te asigne un reporte aparecerá aquí.</p>
+          </div>
+        </div>
+      </section>
+
+    </ng-container>
   </div>
-
 </ion-content>

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { NavController } from '@ionic/angular';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
@@ -56,6 +57,7 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
+    private navCtrl: NavController,
   ) { }
 
   // --------------------------------------------
@@ -64,6 +66,11 @@ export class AuthService {
   // 2) GET  /api/users/me?populate=role → obtiene rol
   // --------------------------------------------
   login(payload: LoginPayload): Observable<LoginResponse> {
+    // Descarta cualquier sesión anterior guardada en el
+    // navegador antes de iniciar una nueva.
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+
     return this.http.post<LoginResponse>(this.loginUrl, payload).pipe(
       tap((res) => {
         // Guarda el token primero para que el interceptor
@@ -195,10 +202,12 @@ export class AuthService {
   // --------------------------------------------
   // LOGOUT
   // --------------------------------------------
+  // navigateRoot descarta todas las pantallas abiertas,
+  // así el siguiente usuario no ve datos del anterior.
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
-    this.router.navigate(['/login']);
+    this.navCtrl.navigateRoot('/login', { animated: false });
   }
 
   // --------------------------------------------
@@ -221,25 +230,37 @@ export class AuthService {
     return this.getUser()?.role?.name ?? null;
   }
 
+  // Tipo del rol en Strapi ('administrador', 'tecnico',
+  // 'usuario'). No depende de acentos ni mayúsculas del
+  // nombre visible del rol.
+  getRoleType(): 'administrador' | 'tecnico' | 'usuario' | null {
+    const role = this.getUser()?.role;
+    const raw = (role?.type || role?.name || '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+    if (raw.startsWith('admin')) return 'administrador';
+    if (raw.startsWith('tecnico')) return 'tecnico';
+    if (raw) return 'usuario';
+    return null;
+  }
+
   // --------------------------------------------
   // REDIRECCIÓN SEGÚN ROL
   // --------------------------------------------
   redirectByRole(): void {
-    const role = this.getRole();
-    console.log(role)
-    switch (role) {
-      case 'Administrador':
-        this.router.navigate(['/tabs/admin']);
-        break;
-      case 'Técnico':
-        this.router.navigate(['/tabs/tecnico']);
-        break;
-      case 'Usuario':
-      case 'Authenticated':
-      default:
-        this.router.navigate(['/tabs/dashboard']);
-        break;
-    }
+    const role = this.getRoleType();
+
+    // navigateRoot: la pantalla de inicio del rol queda
+    // como raíz (sin historial del usuario anterior).
+    const home =
+      role === 'administrador' ? '/tabs/admin' :
+      role === 'tecnico' ? '/tabs/tecnico' :
+      '/tabs/dashboard';
+
+    this.navCtrl.navigateRoot(home, { animated: false });
   }
 
   // --------------------------------------------

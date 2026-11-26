@@ -22,6 +22,7 @@ export interface AuthUser {
   documentId: string;
   username: string;
   email: string;
+  telefono?: string | null;
   confirmed: boolean;
   blocked: boolean;
   role?: StrapiRole;

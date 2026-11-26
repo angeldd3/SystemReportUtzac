@@ -444,6 +444,7 @@ export interface ApiBitacoraSoporteBitacoraSoporte
   extends Struct.CollectionTypeSchema {
   collectionName: 'bitacoras_soporte';
   info: {
+    description: 'Formato SOPORTE T\u00C9CNICO: servicios atendidos por el laboratorista';
     displayName: 'Bit\u00E1cora de Soporte T\u00E9cnico';
     pluralName: 'bitacora-soportes';
     singularName: 'bitacora-soporte';
@@ -452,7 +453,7 @@ export interface ApiBitacoraSoporteBitacoraSoporte
     draftAndPublish: false;
   };
   attributes: {
-    consecutivo: Schema.Attribute.Integer & Schema.Attribute.Required;
+    consecutivo: Schema.Attribute.Integer;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -460,6 +461,10 @@ export interface ApiBitacoraSoporteBitacoraSoporte
       'manyToOne',
       'api::departamento.departamento'
     >;
+    direccion_departamento: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 150;
+      }>;
     fecha: Schema.Attribute.Date & Schema.Attribute.Required;
     firma_conformidad: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<false>;
@@ -473,6 +478,11 @@ export interface ApiBitacoraSoporteBitacoraSoporte
       'api::bitacora-soporte.bitacora-soporte'
     > &
       Schema.Attribute.Private;
+    medio_solicitud: Schema.Attribute.Enumeration<
+      ['Reporte_Falla', 'Telefonico', 'Verbal']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'Verbal'>;
     publishedAt: Schema.Attribute.DateTime;
     reporte_falla_origen: Schema.Attribute.Relation<
       'oneToOne',
@@ -483,11 +493,15 @@ export interface ApiBitacoraSoporteBitacoraSoporte
       'manyToOne',
       'plugin::users-permissions.user'
     >;
+    solicitante_nombre: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 150;
+      }>;
     tipo_solicitud: Schema.Attribute.Relation<
       'manyToOne',
       'api::tipo-solicitud.tipo-solicitud'
-    > &
-      Schema.Attribute.Required;
+    >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -591,6 +605,7 @@ export interface ApiInspeccionSemanalInspeccionSemanal
   extends Struct.CollectionTypeSchema {
   collectionName: 'inspecciones_semanales';
   info: {
+    description: 'Formato de inspecci\u00F3n semanal del Departamento de Soporte T\u00E9cnico';
     displayName: 'Inspecci\u00F3n Semanal';
     pluralName: 'inspeccion-semanals';
     singularName: 'inspeccion-semanal';
@@ -599,12 +614,16 @@ export interface ApiInspeccionSemanalInspeccionSemanal
     draftAndPublish: false;
   };
   attributes: {
-    cargo: Schema.Attribute.String;
+    cargo: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 150;
+      }>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     detalle: Schema.Attribute.Component<'inspeccion.detalle-servicio', true>;
     fecha_inspeccion: Schema.Attribute.Date & Schema.Attribute.Required;
+    firmado: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -615,8 +634,11 @@ export interface ApiInspeccionSemanalInspeccionSemanal
     realizado_por: Schema.Attribute.Relation<
       'manyToOne',
       'plugin::users-permissions.user'
-    > &
-      Schema.Attribute.Required;
+    >;
+    realizado_por_nombre: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 150;
+      }>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -644,6 +666,10 @@ export interface ApiReporteFallaReporteFalla
       'manyToOne',
       'api::departamento.departamento'
     >;
+    descripcion_activo: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 150;
+      }>;
     descripcion_falla: Schema.Attribute.Text & Schema.Attribute.Required;
     diagnostico_tecnico: Schema.Attribute.Text;
     edificio: Schema.Attribute.Relation<'manyToOne', 'api::edificio.edificio'>;
@@ -1210,6 +1236,11 @@ export interface PluginUsersPermissionsUser
       'manyToOne',
       'plugin::users-permissions.role'
     >;
+    telefono: Schema.Attribute.String &
+      Schema.Attribute.Configurable &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 20;
+      }>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

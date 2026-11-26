@@ -1,0 +1,102 @@
+:host { display: block; }
+
+.track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.track__step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+  min-width: 0;
+
+  // línea hacia el siguiente paso
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: calc(50% + 17px);
+    right: calc(-50% + 17px);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+
+  &--done:not(:last-child)::after { background: var(--brand-text); }
+}
+
+.track__node {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--sheet);
+  color: var(--brand-ink);
+
+  ion-icon { font-size: 15px; }
+}
+
+.track__step--done .track__node {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+.track__step--current .track__node {
+  border-color: var(--brand-text);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+
+  &::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand-text);
+  }
+}
+
+.track__step--blocked .track__node {
+  border-color: var(--st-pend);
+  background: var(--st-pend);
+  color: #FFFFFF;
+}
+
+.track__label {
+  max-width: 100%;
+  padding: 0 2px;
+  font-size: 11px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--ink-3);
+  line-height: 1.25;
+}
+
+.track__step--done .track__label,
+.track__step--current .track__label { color: var(--ink); }
+
+.track__step--blocked .track__label { color: var(--st-pend); }
+
+.track__detail {
+  max-width: 100%;
+  padding: 0 2px;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 640px) {
+  .track__label { font-size: 13px; }
+  .track__detail { font-size: 12px; }
+}

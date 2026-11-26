@@ -1,358 +1,156 @@
-<ion-header>
+<ion-header class="u-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button
-        defaultHref="/tabs/admin">
-      </ion-back-button>
+      <ion-back-button defaultHref="/tabs/admin" text=""></ion-back-button>
     </ion-buttons>
-
-    <ion-title>Administrar usuarios</ion-title>
+    <ion-title>Usuarios</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="solid" (click)="openCreate()">
+        <ion-icon name="person-add-outline" slot="start" aria-hidden="true"></ion-icon>
+        <span class="hide-sm">Nuevo usuario</span><span class="show-sm">Nuevo</span>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-
-  <ion-refresher
-    slot="fixed"
-    (ionRefresh)="loadData($event)">
-    <ion-refresher-content>
-    </ion-refresher-content>
+<ion-content class="u-content">
+  <ion-refresher slot="fixed" (ionRefresh)="loadData($event)">
+    <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <div class="management-content">
+  <div class="u-page">
+    <p class="cat__intro">Cuentas del sistema: su rol decide qué panel ven (usuario, técnico o administrador).</p>
 
-    <div class="management-heading">
-      <div>
-        <span class="eyebrow">Seguridad</span>
-        <h1>Usuarios</h1>
-        <p class="text-muted">
-          Gestiona cuentas, roles y estados de acceso.
-        </p>
-      </div>
-
-      <ion-button
-        class="btn-primary-action"
-        (click)="openCreate()">
-        <ion-icon
-          name="person-add-outline"
-          slot="start">
-        </ion-icon>
-        Nuevo usuario
-      </ion-button>
+    <div class="cat__tools">
+      <label class="u-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <span class="sr-only">Buscar usuarios</span>
+        <input type="search" [(ngModel)]="searchTerm" placeholder="Buscar usuario, correo o rol" />
+        <button type="button" *ngIf="searchTerm" (click)="searchTerm = ''" aria-label="Borrar búsqueda">
+          <ion-icon name="close-circle" aria-hidden="true"></ion-icon>
+        </button>
+      </label>
     </div>
 
-    <ion-searchbar
-      class="management-searchbar"
-      placeholder="Buscar usuario, correo o rol"
-      [(ngModel)]="searchTerm"
-      [debounce]="250">
-    </ion-searchbar>
-
-    <div
-      class="management-loading"
-      *ngIf="isLoading">
+    <div class="u-state" *ngIf="isLoading">
       <ion-spinner name="crescent"></ion-spinner>
-      <p class="text-muted">Cargando usuarios...</p>
+      <p>Cargando usuarios…</p>
     </div>
 
-    <div
-      class="management-error"
-      *ngIf="errorMessage && !isLoading">
-      <ion-icon name="alert-circle-outline"></ion-icon>
-      <h2>No se pudo cargar</h2>
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <h3>No se pudo cargar</h3>
       <p>{{ errorMessage }}</p>
-
-      <ion-button
-        fill="outline"
-        (click)="loadData()">
-        Reintentar
-      </ion-button>
+      <ion-button fill="outline" (click)="loadData()">Reintentar</ion-button>
     </div>
 
-    <div
-      class="management-grid"
-      *ngIf="!isLoading && !errorMessage">
-
-      <ion-card
-        class="management-card"
-        *ngFor="let user of filteredUsers">
-
-        <ion-card-content>
-          <div class="management-card__body">
-
-            <div class="management-card__icon">
-              <ion-icon name="person-outline"></ion-icon>
-            </div>
-
-            <div class="management-card__information">
-              <h2>
-                {{ user.username }}
-
-                <span *ngIf="isCurrentUser(user)">
-                  (Tú)
-                </span>
-              </h2>
-
-              <p class="text-muted">
-                {{ user.email }}
-              </p>
-
-              <div class="management-card__meta">
-                <ion-badge color="secondary">
-                  {{ user.role?.name || 'Sin rol' }}
-                </ion-badge>
-
-                <ion-badge
-                  [color]="
-                    user.blocked
-                      ? 'danger'
-                      : 'success'
-                  ">
-                  {{
-                    user.blocked
-                      ? 'Bloqueado'
-                      : 'Activo'
-                  }}
-                </ion-badge>
-
-                <ion-badge
-                  *ngIf="!user.confirmed"
-                  color="warning">
-                  Sin confirmar
-                </ion-badge>
-              </div>
+    <div class="u-sheet" *ngIf="!isLoading && !errorMessage">
+      <div class="cat__count" *ngIf="filteredUsers.length">{{ filteredUsers.length }} usuarios</div>
+      <ul class="cat__rows" *ngIf="filteredUsers.length">
+        <li class="cat__row" *ngFor="let user of filteredUsers">
+          <span class="person__avatar" aria-hidden="true">{{ (user.username || '?').charAt(0).toUpperCase() }}</span>
+          <div class="cat__main">
+            <strong>{{ user.username }}<span class="users__me" *ngIf="isCurrentUser(user)"> · tú</span></strong>
+            <small>{{ user.email }}<span *ngIf="user.telefono"> · WhatsApp {{ user.telefono }}</span></small>
+            <div class="users__tags">
+              <span class="users__tag">{{ roleLabel(user.role?.name) }}</span>
+              <span class="users__tag" [class.users__tag--bad]="user.blocked">{{ user.blocked ? 'Bloqueado' : 'Activo' }}</span>
+              <span class="users__tag users__tag--warn" *ngIf="!user.confirmed">Sin confirmar</span>
             </div>
           </div>
-
-          <div class="management-card__actions">
-            <ion-button
-              fill="clear"
-              color="primary"
-              (click)="openEdit(user)">
-              <ion-icon
-                name="create-outline"
-                slot="start">
-              </ion-icon>
+          <div class="cat__actions">
+            <ion-button size="small" fill="outline" (click)="openEdit(user)">
+              <ion-icon name="create-outline" slot="start" aria-hidden="true"></ion-icon>
               Editar
             </ion-button>
-
-            <ion-button
-              fill="clear"
-              color="danger"
-              [disabled]="
-                deletingUserId === user.id ||
-                isCurrentUser(user)
-              "
-              (click)="confirmDelete(user)">
-
-              <ion-spinner
-                name="crescent"
-                *ngIf="deletingUserId === user.id">
-              </ion-spinner>
-
-              <ion-icon
-                *ngIf="deletingUserId !== user.id"
-                name="trash-outline"
-                slot="start">
-              </ion-icon>
-
-              <span *ngIf="deletingUserId !== user.id">
-                Eliminar
-              </span>
+            <ion-button size="small" fill="clear" color="danger" [disabled]="deletingUserId === user.id || isCurrentUser(user)"
+                        (click)="confirmDelete(user)" [attr.aria-label]="'Eliminar a ' + user.username">
+              <ion-spinner name="crescent" *ngIf="deletingUserId === user.id"></ion-spinner>
+              <ion-icon *ngIf="deletingUserId !== user.id" name="trash-outline" slot="icon-only" aria-hidden="true"></ion-icon>
             </ion-button>
           </div>
-        </ion-card-content>
-      </ion-card>
-    </div>
+        </li>
+      </ul>
 
-    <div
-      class="management-empty"
-      *ngIf="
-        !isLoading &&
-        !errorMessage &&
-        filteredUsers.length === 0
-      ">
-      <ion-icon name="people-outline"></ion-icon>
-      <h2>Sin usuarios</h2>
-      <p class="text-muted">
-        No hay resultados para mostrar.
-      </p>
+      <div class="u-state" *ngIf="!filteredUsers.length">
+        <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+        <h3>Sin usuarios</h3>
+        <p *ngIf="searchTerm">Nada coincide con «{{ searchTerm }}».</p>
+      </div>
     </div>
   </div>
 </ion-content>
 
-<ion-modal
-  class="management-modal"
-  [isOpen]="isFormOpen"
-  (didDismiss)="closeForm()">
-
+<ion-modal class="cat__modal" [isOpen]="isFormOpen" (didDismiss)="closeForm()">
   <ng-template>
-    <ion-header>
+    <ion-header class="u-header">
       <ion-toolbar>
-        <ion-title>
-          {{
-            editingUser
-              ? 'Editar usuario'
-              : 'Nuevo usuario'
-          }}
-        </ion-title>
-
+        <ion-title>{{ editingUser ? 'Editar usuario' : 'Nuevo usuario' }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button
-            [disabled]="isSaving"
-            (click)="closeForm()">
-            Cerrar
+          <ion-button [disabled]="isSaving" (click)="closeForm()" aria-label="Cerrar">
+            <ion-icon name="close" slot="icon-only" aria-hidden="true"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-
-    <ion-content>
-      <form
-        class="management-form"
-        (ngSubmit)="save()">
-
-        <div class="form-section">
-          <p class="form-section__title">
-            Información de la cuenta
-          </p>
-
-          <ion-input
-            fill="outline"
-            label="Nombre de usuario"
-            labelPlacement="stacked"
-            placeholder="Ej. tecnico01"
-            name="username"
-            [(ngModel)]="formUsername"
-            [disabled]="isSaving"
-            required>
-          </ion-input>
-
-          <ion-input
-            fill="outline"
-            type="email"
-            label="Correo electrónico"
-            labelPlacement="stacked"
-            placeholder="usuario@example.com"
-            name="email"
-            [(ngModel)]="formEmail"
-            [disabled]="isSaving"
-            required>
-          </ion-input>
-
-          <ion-input
-            fill="outline"
-            type="password"
-            [label]="
-              editingUser
-                ? 'Nueva contraseña'
-                : 'Contraseña'
-            "
-            labelPlacement="stacked"
-            [placeholder]="
-              editingUser
-                ? 'Dejar vacío para conservarla'
-                : 'Mínimo 6 caracteres'
-            "
-            name="password"
-            [(ngModel)]="formPassword"
-            [disabled]="isSaving">
-          </ion-input>
-
-          <ion-note
-            color="medium"
-            *ngIf="editingUser">
-            La contraseña solo cambiará si escribes
-            una nueva.
-          </ion-note>
+    <ion-content class="u-content">
+      <form class="cat__form" (ngSubmit)="save()">
+        <h2 class="users__group">Cuenta</h2>
+        <div class="u-field">
+          <label for="uf-user">Nombre de usuario</label>
+          <input id="uf-user" class="u-input" name="username" placeholder="Ej. tecnico01" autocomplete="off"
+                 [(ngModel)]="formUsername" [disabled]="isSaving" required />
+        </div>
+        <div class="u-field">
+          <label for="uf-mail">Correo electrónico</label>
+          <input id="uf-mail" class="u-input" type="email" name="email" placeholder="usuario@utzac.edu.mx" autocomplete="off"
+                 [(ngModel)]="formEmail" [disabled]="isSaving" required />
+        </div>
+        <div class="u-field" [class.is-invalid]="!isTelefonoValid">
+          <label for="uf-tel">WhatsApp para alertas</label>
+          <input id="uf-tel" class="u-input" type="tel" inputmode="tel" name="telefono" placeholder="492 123 4567"
+                 [(ngModel)]="formTelefono" [disabled]="isSaving" />
+          <small>{{ isTelefonoValid ? 'Opcional. 10 dígitos; la lada +52 se agrega sola.' : 'El número debe tener al menos 10 dígitos.' }}</small>
+        </div>
+        <div class="u-field">
+          <label for="uf-pass">{{ editingUser ? 'Nueva contraseña' : 'Contraseña' }}</label>
+          <input id="uf-pass" class="u-input" type="password" name="password" autocomplete="new-password"
+                 [placeholder]="editingUser ? 'Déjala vacía para conservarla' : 'Mínimo 6 caracteres'"
+                 [(ngModel)]="formPassword" [disabled]="isSaving" />
+          <small *ngIf="editingUser">Solo cambia si escribes una nueva.</small>
         </div>
 
-        <div class="form-section">
-          <p class="form-section__title">
-            Rol y acceso
-          </p>
-
-          <ion-select
-            fill="outline"
-            label="Rol"
-            labelPlacement="stacked"
-            interface="popover"
-            placeholder="Selecciona un rol"
-            name="role"
-            [(ngModel)]="formRoleId"
-            [disabled]="isSaving"
-            required>
-
-            <ion-select-option
-              *ngFor="let role of assignableRoles"
-              [value]="role.id">
-              {{ role.name }}
-            </ion-select-option>
-          </ion-select>
-
-          <div class="toggle-group">
-
-            <div class="toggle-row">
-              <div class="toggle-row__text">
-                <h3>Usuario confirmado</h3>
-                <p class="text-muted">
-                  Permite iniciar sesión sin confirmar
-                  correo.
-                </p>
-              </div>
-
-              <ion-toggle
-                name="confirmed"
-                [(ngModel)]="formConfirmed"
-                [disabled]="isSaving">
-              </ion-toggle>
-            </div>
-
-            <div class="toggle-row">
-              <div class="toggle-row__text">
-                <h3>Usuario bloqueado</h3>
-                <p class="text-muted">
-                  Impide que la cuenta inicie sesión.
-                </p>
-              </div>
-
-              <ion-toggle
-                color="danger"
-                name="blocked"
-                [(ngModel)]="formBlocked"
-                [disabled]="isSaving">
-              </ion-toggle>
-            </div>
-
-          </div>
+        <h2 class="users__group">Rol y acceso</h2>
+        <div class="u-field">
+          <label for="uf-role">Rol</label>
+          <select id="uf-role" class="u-select" name="role" [(ngModel)]="formRoleId" [class.is-empty]="formRoleId === null" [disabled]="isSaving" required>
+            <option [ngValue]="null" disabled>Selecciona un rol</option>
+            <option *ngFor="let role of assignableRoles" [ngValue]="role.id">{{ roleLabel(role.name) }}</option>
+          </select>
         </div>
 
-        <div class="form-actions">
-          <ion-button
-            type="button"
-            fill="outline"
-            [disabled]="isSaving"
-            (click)="closeForm()">
-            Cancelar
-          </ion-button>
-
-          <ion-button
-            type="submit"
-            class="btn-primary-action"
-            [disabled]="!canSave">
-
-            <ion-spinner
-              name="crescent"
-              *ngIf="isSaving">
-            </ion-spinner>
-
-            <span *ngIf="!isSaving">
-              {{
-                editingUser
-                  ? 'Guardar cambios'
-                  : 'Crear usuario'
-              }}
+        <div class="users__toggles">
+          <label class="users__toggle">
+            <span>
+              <strong>Cuenta confirmada</strong>
+              <small>Puede iniciar sesión sin confirmar el correo.</small>
             </span>
+            <ion-toggle name="confirmed" [(ngModel)]="formConfirmed" [disabled]="isSaving" aria-label="Cuenta confirmada"></ion-toggle>
+          </label>
+          <label class="users__toggle">
+            <span>
+              <strong>Cuenta bloqueada</strong>
+              <small>Impide que la cuenta inicie sesión.</small>
+            </span>
+            <ion-toggle color="danger" name="blocked" [(ngModel)]="formBlocked" [disabled]="isSaving" aria-label="Cuenta bloqueada"></ion-toggle>
+          </label>
+        </div>
+
+        <div class="cat__form-actions">
+          <ion-button type="button" fill="outline" [disabled]="isSaving" (click)="closeForm()">Cancelar</ion-button>
+          <ion-button type="submit" [disabled]="!canSave">
+            <ion-spinner name="crescent" *ngIf="isSaving" slot="start"></ion-spinner>
+            {{ editingUser ? 'Guardar cambios' : 'Crear usuario' }}
           </ion-button>
         </div>
       </form>

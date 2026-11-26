@@ -1,0 +1,113 @@
+<ion-header class="u-header">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inspeccion" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isNew ? 'Nueva inspección' : 'Inspección semanal' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="downloadPdf()" [disabled]="isExportingPdf || isLoading || detalle.length === 0">
+        <ion-spinner *ngIf="isExportingPdf" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!isExportingPdf" slot="start" name="download-outline" aria-hidden="true"></ion-icon>
+        PDF
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="u-content">
+  <div class="u-page">
+
+    <div class="u-state" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando la inspección…</p>
+    </div>
+
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <h3>No se pudo cargar</h3>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" (click)="load()">Reintentar</ion-button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+
+      <section class="u-sheet insp__head">
+        <div class="u-field">
+          <label for="if-fecha">Fecha (lunes de la semana)</label>
+          <input id="if-fecha" class="u-input" type="date" [(ngModel)]="fecha" (input)="markDirty()" />
+        </div>
+        <div class="u-field">
+          <label for="if-por">Realizado por</label>
+          <input id="if-por" class="u-input" maxlength="150" [(ngModel)]="realizadoPor" (input)="markDirty()" />
+        </div>
+        <div class="u-field">
+          <label for="if-cargo">Cargo</label>
+          <input id="if-cargo" class="u-input" maxlength="150" placeholder="Ej. Laboratorista" [(ngModel)]="cargo" (input)="markDirty()" />
+        </div>
+      </section>
+
+      <div class="insp__bar">
+        <div class="insp__sum">
+          <strong>Semana del {{ weekLabel(fecha) }}</strong>
+          <span class="tally tally--ok"><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>{{ okCount }} OK</span>
+          <span class="tally tally--bad"><ion-icon name="close-circle" aria-hidden="true"></ion-icon>{{ fallaCount }} {{ fallaCount === 1 ? 'falla' : 'fallas' }}</span>
+        </div>
+        <ion-button size="small" *ngIf="todayKey" (click)="markTodayOk()">
+          <ion-icon slot="start" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+          Todo bien hoy ({{ todayLabel }})
+        </ion-button>
+      </div>
+
+      <p class="insp__legend">
+        Toca una casilla para cambiarla:
+        <span class="key"><span class="key__box"></span>sin marcar</span>
+        <span class="key key--ok"><span class="key__box"><ion-icon name="checkmark" aria-hidden="true"></ion-icon></span>OK</span>
+        <span class="key key--bad"><span class="key__box"><ion-icon name="close" aria-hidden="true"></ion-icon></span>Falla</span>
+        <span class="key key--na"><span class="key__box">N/A</span>No aplica</span>
+      </p>
+
+      <section class="u-sheet grid" role="table" aria-label="Servicios inspeccionados">
+        <div class="grid__row grid__row--head" role="row">
+          <span class="grid__no" role="columnheader">No.</span>
+          <span class="grid__act" role="columnheader">Servicio</span>
+          <span class="grid__day" role="columnheader" *ngFor="let d of dias" [class.is-today]="d.key === todayKey">{{ d.label }}</span>
+          <span class="grid__obs" role="columnheader">Observaciones / corrección</span>
+        </div>
+
+        <div class="grid__row" role="row" *ngFor="let row of detalle">
+          <span class="grid__no" role="cell">{{ row.numero }}</span>
+          <span class="grid__act" role="cell">{{ row.actividad }}</span>
+          <button type="button" role="cell" class="grid__day cell" *ngFor="let d of dias"
+                  [class.cell--ok]="row[d.key] === 'OK'"
+                  [class.cell--bad]="row[d.key] === 'Falla'"
+                  [class.cell--na]="row[d.key] === 'No_aplica'"
+                  [class.is-today]="d.key === todayKey"
+                  [attr.aria-label]="row.actividad + ', ' + d.label + ': ' + (row[d.key] || 'sin marcar')"
+                  (click)="cycle(row, d.key)">
+            <span class="cell__day" aria-hidden="true">{{ d.short }}</span>
+            <ion-icon *ngIf="row[d.key] === 'OK'" name="checkmark" aria-hidden="true"></ion-icon>
+            <ion-icon *ngIf="row[d.key] === 'Falla'" name="close" aria-hidden="true"></ion-icon>
+            <span *ngIf="row[d.key] === 'No_aplica'" class="cell__na" aria-hidden="true">N/A</span>
+          </button>
+          <span class="grid__obs" role="cell">
+            <input class="u-input grid__input" maxlength="500" placeholder="Observación"
+                   [attr.aria-label]="'Observación de ' + row.actividad"
+                   [(ngModel)]="row.observaciones" (input)="markDirty()" />
+          </span>
+        </div>
+      </section>
+
+    </ng-container>
+  </div>
+</ion-content>
+
+<ion-footer class="insp__footer" *ngIf="!isLoading && !errorMessage">
+  <div class="insp__footbar">
+    <span>{{ canSave ? 'Tienes cambios sin guardar' : 'Todo guardado' }}</span>
+    <ion-button [disabled]="!canSave" (click)="save()">
+      <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!isSaving" slot="start" name="save-outline" aria-hidden="true"></ion-icon>
+      {{ isNew ? 'Guardar inspección' : 'Guardar cambios' }}
+    </ion-button>
+  </div>
+</ion-footer>

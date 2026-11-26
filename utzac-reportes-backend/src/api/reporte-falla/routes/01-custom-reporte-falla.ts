@@ -20,5 +20,14 @@ export default {
         middlewares: [],
       },
     },
+    {
+      method: 'PUT',
+      path: '/reporte-fallas/:documentId/status',
+      handler: 'api::reporte-falla.reporte-falla.setStatus',
+      config: {
+        policies: [],
+        middlewares: [],
+      },
+    },
   ],
 };

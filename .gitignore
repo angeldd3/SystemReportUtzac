@@ -7,37 +7,37 @@
 # BACKEND - STRAPI V5
 # ============================================
 # Carpetas de compilación y caché (según tu imagen)
-utzac-reports-backend/dist/
-utzac-reports-backend/.strapi/
-utzac-reports-backend/.cache/
+utzac-reportes-backend/dist/
+utzac-reportes-backend/.strapi/
+utzac-reportes-backend/.cache/
 
 # Archivos de entorno (contienen contraseñas/llaves)
-utzac-reports-backend/.env
+utzac-reportes-backend/.env
 
 # Base de datos SQLite (si usas la local)
-utzac-reports-backend/*.sqlite
-utzac-reports-backend/database/*.sqlite
-utzac-reports-backend/data.db
+utzac-reportes-backend/*.sqlite
+utzac-reportes-backend/database/*.sqlite
+utzac-reportes-backend/data.db
 
 # Archivos de Strapi que se regeneran solos
-utzac-reports-backend/.strapi-updater.json
+utzac-reportes-backend/.strapi-updater.json
 
 # Carpeta de archivos subidos (local) - si no quieres subir las imágenes de prueba
-utzac-reports-backend/public/uploads/
+utzac-reportes-backend/public/uploads/
 
 # ============================================
 # FRONTEND - IONIC / ANGULAR
 # ============================================
 # Carpetas de compilación y caché (según tu imagen)
-utzac-reports-frontend/.angular/
-utzac-reports-frontend/www/
-utzac-reports-frontend/dist/
+utzac-reportes-frontend/.angular/
+utzac-reportes-frontend/www/
+utzac-reportes-frontend/dist/
 
 # Carpeta de Ionic (se regenera con ionic serve)
-utzac-reports-frontend/.ionic/
+utzac-reportes-frontend/.ionic/
 
 # Archivos de coverage de pruebas
-utzac-reports-frontend/coverage/
+utzac-reportes-frontend/coverage/
 
 # ============================================
 # SISTEMA OPERATIVO / EDITORES
@@ -57,3 +57,6 @@ desktop.ini
 # Editor WebStorm / IntelliJ
 .idea/
 *.iml
+# Variables de entorno en cualquier carpeta
+**/.env
+**/.env.local

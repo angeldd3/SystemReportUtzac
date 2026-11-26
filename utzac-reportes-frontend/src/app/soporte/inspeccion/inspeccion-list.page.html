@@ -1,0 +1,69 @@
+<ion-header class="u-header">
+  <ion-toolbar>
+    <ion-title>Inspección semanal</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="solid" (click)="create()">
+        <ion-icon name="add" slot="start" aria-hidden="true"></ion-icon>
+        <span class="hide-sm">Nueva inspección</span><span class="show-sm">Nueva</span>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="u-content">
+  <ion-refresher slot="fixed" (ionRefresh)="load(); $event.target.complete()">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="u-page">
+    <p class="insp__intro">Una inspección por semana: de lunes a viernes marca cómo estuvo cada servicio y anota las observaciones o correcciones.</p>
+
+    <div class="u-state" *ngIf="isLoading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando inspecciones…</p>
+    </div>
+
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <h3>No se pudo cargar</h3>
+      <p>{{ errorMessage }}</p>
+      <ion-button fill="outline" (click)="load()">Reintentar</ion-button>
+    </div>
+
+    <div class="u-sheet" *ngIf="!isLoading && !errorMessage">
+      <ul class="insp__rows" *ngIf="inspecciones.length">
+        <li class="insp__row" *ngFor="let i of inspecciones" role="button" tabindex="0" (click)="open(i)" (keydown.enter)="open(i)">
+          <div class="insp__week">
+            <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+            <span>
+              <strong>Semana del {{ weekLabel(i.fecha_inspeccion) }}</strong>
+              <small>{{ i.realizado_por_nombre || i.realizado_por?.username }}<span *ngIf="i.cargo"> · {{ i.cargo }}</span></small>
+            </span>
+          </div>
+          <div class="insp__tally">
+            <span class="tally tally--ok"><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>{{ countEstado(i.detalle, 'OK') }} OK</span>
+            <span class="tally tally--bad"><ion-icon name="close-circle" aria-hidden="true"></ion-icon>{{ countEstado(i.detalle, 'Falla') }} {{ countEstado(i.detalle, 'Falla') === 1 ? 'falla' : 'fallas' }}</span>
+            <span class="tally"><ion-icon name="remove-circle-outline" aria-hidden="true"></ion-icon>{{ countEstado(i.detalle, 'No_aplica') }} N/A</span>
+          </div>
+          <div class="insp__actions" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+            <ion-button size="small" fill="clear" [disabled]="exportingId === i.documentId" (click)="downloadPdf(i)">
+              <ion-spinner *ngIf="exportingId === i.documentId" name="crescent"></ion-spinner>
+              <ion-icon *ngIf="exportingId !== i.documentId" slot="start" name="download-outline" aria-hidden="true"></ion-icon>
+              PDF
+            </ion-button>
+            <ion-button size="small" fill="clear" color="danger" (click)="confirmDelete(i)" aria-label="Eliminar inspección">
+              <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+            </ion-button>
+          </div>
+        </li>
+      </ul>
+
+      <div class="u-state" *ngIf="!inspecciones.length">
+        <ion-icon name="checkbox-outline" aria-hidden="true"></ion-icon>
+        <h3>Sin inspecciones</h3>
+        <p>Empieza la inspección de esta semana; puedes ir llenándola día a día.</p>
+        <ion-button (click)="create()">Nueva inspección</ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,1026 @@
+// ============================================
+// COMPONENTS.SCSS — piezas compartidas
+// ============================================
+
+// --------------------------------------------
+// BASE
+// --------------------------------------------
+* { box-sizing: border-box; }
+
+html, body {
+  background: var(--app-bg);
+}
+
+body {
+  font-family: var(--ion-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--app-selection);
+  color: var(--app-text);
+}
+
+input, textarea {
+  caret-color: var(--ion-color-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--ion-font-family);
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  color: var(--app-text);
+  margin: 0 0 var(--app-spacing-sm);
+  text-wrap: balance;
+}
+h1 { font-size: 26px; line-height: 1.2; }
+h2 { font-size: 20px; line-height: 1.25; }
+h3 { font-size: 16px; line-height: 1.35; font-weight: 600; }
+
+p {
+  color: var(--app-text-2);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+a { color: var(--app-accent-text); text-underline-offset: 3px; }
+
+.mono, .lab-value, .lab-range {
+  font-family: var(--ion-font-family-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-muted { color: var(--app-text-2); }
+
+.divider {
+  height: 1px;
+  background: var(--app-border);
+  margin: var(--app-spacing-md) 0;
+  border: none;
+}
+
+.ion-color-critical {
+  --ion-color-base: var(--ion-color-critical);
+  --ion-color-base-rgb: var(--ion-color-critical-rgb);
+  --ion-color-contrast: var(--ion-color-critical-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-critical-contrast-rgb);
+  --ion-color-shade: var(--ion-color-critical-shade);
+  --ion-color-tint: var(--ion-color-critical-tint);
+}
+
+// Barras de desplazamiento con la paleta
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border-strong) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--app-border-strong);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--app-text-3); }
+
+// --------------------------------------------
+// HEADER / CONTENT
+// --------------------------------------------
+ion-header ion-toolbar {
+  --background: var(--ion-toolbar-background);
+  --color: var(--app-text);
+  --border-color: var(--app-border);
+  --border-width: 0 0 1px 0;
+  --min-height: 56px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+
+  ion-title {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.012em;
+  }
+
+  ion-buttons ion-button {
+    --border-radius: 10px;
+    height: 40px;
+    font-weight: 600;
+  }
+}
+
+ion-header.header-md {
+  box-shadow: none;
+}
+
+ion-content {
+  --background: var(--app-bg);
+  --color: var(--app-text);
+}
+
+// Contenido centrado con ancho máximo en pantallas grandes
+@media (min-width: 768px) {
+  ion-router-outlet > .ion-page > ion-content:not(.login-content) {
+    --padding-start: max(var(--app-gutter), calc((100% - var(--app-content-max)) / 2));
+    --padding-end: max(var(--app-gutter), calc((100% - var(--app-content-max)) / 2));
+  }
+
+  ion-router-outlet > .ion-page > ion-header ion-toolbar,
+  ion-router-outlet > .ion-page > ion-footer ion-toolbar {
+    --padding-start: max(12px, calc((100% - var(--app-content-max)) / 2 + 8px));
+    --padding-end: max(12px, calc((100% - var(--app-content-max)) / 2 + 8px));
+  }
+}
+
+// --------------------------------------------
+// TARJETAS
+// --------------------------------------------
+ion-card {
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-card);
+  margin: var(--app-spacing-sm) var(--app-gutter);
+  overflow: hidden;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+
+  ion-card-header { padding: 14px 16px 6px; }
+
+  ion-card-title {
+    --color: var(--app-text);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  ion-card-subtitle {
+    --color: var(--app-text-2);
+    font-family: var(--ion-font-family-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  ion-card-content {
+    color: var(--app-text-2);
+    font-size: 14px;
+    padding: 6px 16px 14px;
+  }
+}
+
+ion-card[button]:active,
+ion-card.ion-activatable:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  ion-card[button]:hover,
+  ion-card.ion-activatable:hover {
+    border-color: var(--app-border-strong);
+  }
+}
+
+.surface-elevated {
+  background: var(--app-surface);
+  border-radius: var(--app-radius-md);
+}
+
+// --------------------------------------------
+// BADGES DE ESTADO (tintados, no sólidos)
+// --------------------------------------------
+ion-badge {
+  --padding-start: 9px;
+  --padding-end: 9px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+ion-badge.ion-color {
+  background: rgba(var(--ion-color-base-rgb), 0.14);
+  color: var(--ion-color-base);
+  box-shadow: inset 0 0 0 1px rgba(var(--ion-color-base-rgb), 0.28);
+}
+
+// --------------------------------------------
+// BOTONES
+// --------------------------------------------
+ion-button {
+  --border-radius: 999px;
+  --box-shadow: none;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  font-size: 14px;
+  min-height: 44px;
+  transition: transform 160ms var(--ease-out);
+
+  &.button-small {
+    min-height: 36px;
+    height: 36px;
+    font-size: 13px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
+
+  &[fill="outline"] {
+    --border-width: 1px;
+    --border-color: var(--app-border-strong);
+  }
+}
+
+ion-button:not(.button-disabled):active {
+  transform: scale(0.97);
+}
+
+ion-button.button-disabled {
+  opacity: 0.45;
+}
+
+.btn-primary-action {
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-tint);
+  --background-activated: var(--ion-color-primary-shade);
+  --color: var(--ion-color-primary-contrast);
+  height: 48px;
+  font-size: 15px;
+}
+
+ion-fab-button {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --color: var(--ion-color-primary-contrast);
+  --box-shadow: var(--app-shadow-pop);
+  transition: transform 160ms var(--ease-out);
+
+  &:active { transform: scale(0.95); }
+}
+
+ion-fab {
+  margin-bottom: env(safe-area-inset-bottom);
+}
+
+// --------------------------------------------
+// LISTAS, ITEMS Y CAMPOS
+// --------------------------------------------
+ion-list { background: transparent; }
+
+ion-item {
+  --background: transparent;
+  --border-color: var(--app-border);
+  --color: var(--app-text);
+  --inner-padding-end: var(--app-spacing-sm);
+
+  ion-label {
+    h2 { font-size: 15px; font-weight: 600; }
+    p { font-size: 13px; color: var(--app-text-2); }
+  }
+}
+
+ion-input, ion-textarea, ion-select {
+  --placeholder-color: var(--ion-placeholder-color);
+  --placeholder-opacity: 1;
+  --highlight-color-focused: var(--ion-color-primary);
+}
+
+ion-input.input-fill-outline,
+ion-textarea.textarea-fill-outline,
+ion-select.select-fill-outline {
+  --border-color: var(--app-border-strong);
+  --border-radius: 10px;
+  --background: var(--app-surface);
+}
+
+ion-searchbar {
+  --background: var(--app-surface);
+  --border-radius: 12px;
+  --box-shadow: inset 0 0 0 1px var(--app-border);
+  --color: var(--app-text);
+  --placeholder-color: var(--ion-placeholder-color);
+  --placeholder-opacity: 1;
+  --icon-color: var(--app-text-3);
+  --clear-button-color: var(--app-text-3);
+  padding: 12px var(--app-gutter) 4px !important;
+  min-height: 60px;
+
+  .searchbar-input {
+    font-size: 15px !important;
+    min-height: 44px;
+  }
+}
+
+// --------------------------------------------
+// SEGMENTO (filtros) como control segmentado
+// --------------------------------------------
+ion-segment {
+  --background: var(--app-surface);
+  width: auto;
+  margin: 8px var(--app-gutter) 4px;
+  padding: 4px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--app-border);
+  gap: 2px;
+}
+
+ion-segment.ion-padding-horizontal {
+  padding-inline: 4px;
+}
+
+ion-segment-button {
+  --color: var(--app-text-2);
+  --color-checked: var(--app-accent-text);
+  --color-hover: var(--app-text);
+  --indicator-color: rgba(var(--ion-color-primary-rgb), 0.14);
+  --indicator-height: 100%;
+  --indicator-box-shadow: none;
+  --border-radius: 9px;
+  --background-hover: transparent;
+  --background-focused: transparent;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-height: 38px;
+  min-width: auto;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 600;
+
+  &::part(indicator-background) {
+    border-radius: 9px;
+  }
+
+  &::part(native) {
+    border-radius: 9px;
+  }
+
+  ion-label {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+// --------------------------------------------
+// ESTADOS: carga, error, vacío
+// --------------------------------------------
+.loading-state,
+.error-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 56px var(--app-spacing-lg);
+  grid-column: 1 / -1;
+
+  ion-spinner {
+    width: 28px;
+    height: 28px;
+    color: var(--ion-color-primary);
+  }
+
+  h3 { margin: 4px 0 0; }
+  p { margin: 0; max-width: 42ch; }
+}
+
+.error-state__icon,
+.empty-state__icon {
+  width: 56px;
+  height: 56px;
+  padding: 14px;
+  border-radius: 16px;
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: var(--app-text-2);
+  background: var(--app-surface);
+  box-shadow: inset 0 0 0 1px var(--app-border);
+}
+
+.error-state__icon {
+  color: var(--ion-color-danger);
+  background: rgba(var(--ion-color-danger-rgb), 0.1);
+  box-shadow: none;
+}
+
+.error-state ion-button { margin-top: 8px; }
+
+// --------------------------------------------
+// PANELES DE INICIO (usuario, técnico, admin)
+// --------------------------------------------
+.dashboard-content {
+  padding: 4px var(--app-gutter) calc(var(--app-spacing-xl) + env(safe-area-inset-bottom));
+
+  ion-card { margin-left: 0; margin-right: 0; }
+}
+
+.page-intro {
+  margin: 20px 0 4px;
+
+  h1 { margin: 0 0 4px; }
+  p { margin: 0; }
+}
+
+.alert-card {
+  --background: rgba(var(--ion-color-warning-rgb), 0.1);
+  border-color: rgba(var(--ion-color-warning-rgb), 0.4);
+  box-shadow: none;
+  margin: var(--app-spacing-md) 0 !important;
+
+  .alert-card__content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+
+    h3 { margin: 0 0 2px; font-size: 15px; color: var(--app-text); }
+    p { margin: 0; font-size: 13px; color: var(--app-text-2); }
+  }
+
+  .alert-card__icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border-radius: 12px;
+    color: var(--ion-color-warning);
+    background: rgba(var(--ion-color-warning-rgb), 0.16);
+  }
+
+  .alert-card__chevron {
+    margin-left: auto;
+    font-size: 18px;
+    flex-shrink: 0;
+    color: var(--app-text-2);
+  }
+}
+
+// Indicadores de conteo
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: var(--app-spacing-md) 0;
+}
+
+@media (min-width: 768px) {
+  .summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+}
+
+.summary-card {
+  --tone: var(--app-text-2);
+  --tone-rgb: var(--ion-color-medium-rgb);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: end;
+  row-gap: 6px;
+  padding: 14px 16px 14px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-card);
+
+  &::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 4px rgba(var(--tone-rgb), 0.16);
+  }
+
+  &__value {
+    grid-column: 1;
+    grid-row: 1;
+    font-family: var(--ion-font-family-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--app-text);
+  }
+
+  &__label {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--app-text-2);
+  }
+
+  &--warning { --tone: var(--ion-color-warning); --tone-rgb: var(--ion-color-warning-rgb); }
+  &--secondary { --tone: var(--ion-color-secondary); --tone-rgb: var(--ion-color-secondary-rgb); }
+  &--success { --tone: var(--ion-color-success); --tone-rgb: var(--ion-color-success-rgb); }
+  &--danger { --tone: var(--ion-color-danger); --tone-rgb: var(--ion-color-danger-rgb); }
+}
+
+.new-report-btn {
+  margin: var(--app-spacing-md) 0;
+}
+
+@media (min-width: 768px) {
+  .new-report-btn { max-width: 320px; }
+}
+
+.recent-section {
+  margin-top: var(--app-spacing-xl);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+
+    h2 { margin: 0; }
+  }
+
+  .report-card { margin: 8px 0; }
+}
+
+@media (min-width: 1024px) {
+  .recent-section__list,
+  .recent-section:has(> .report-card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+
+    > .recent-section__header,
+    > .empty-state { grid-column: 1 / -1; }
+  }
+}
+
+// Accesos a apartados
+.management-section {
+  margin-top: 36px;
+
+  &__header {
+    margin-bottom: 12px;
+
+    h2 { margin: 0 0 4px; }
+    p { margin: 0; font-size: 14px; }
+  }
+}
+
+.management-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 599px) {
+  .management-access-grid { grid-template-columns: 1fr; gap: 8px; }
+}
+
+.management-access-card {
+  --tone: var(--ion-color-primary);
+  --tone-rgb: var(--ion-color-primary-rgb);
+  margin: 0 !important;
+
+  ion-card-content {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    min-height: 84px;
+  }
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(var(--tone-rgb), 0.14);
+    color: var(--tone);
+
+    ion-icon { font-size: 22px; }
+  }
+
+  &__content {
+    min-width: 0;
+
+    h3 { margin: 0 0 2px; font-size: 15px; }
+    p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--app-text-2); }
+  }
+
+  &__chevron {
+    color: var(--app-text-3);
+    font-size: 18px;
+    transition: transform 160ms var(--ease-out);
+  }
+
+  &--secondary { --tone: var(--ion-color-secondary); --tone-rgb: var(--ion-color-secondary-rgb); }
+  &--tertiary { --tone: var(--ion-color-tertiary); --tone-rgb: var(--ion-color-tertiary-rgb); }
+  &--warning { --tone: var(--ion-color-warning); --tone-rgb: var(--ion-color-warning-rgb); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .management-access-card:hover .management-access-card__chevron {
+    transform: translateX(3px);
+    color: var(--tone);
+  }
+}
+
+@media (min-width: 900px) {
+  .management-access-card ion-card-content {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    min-height: 150px;
+  }
+
+  .management-access-card__icon { grid-column: 1; grid-row: 1; margin-bottom: 18px; }
+  .management-access-card__content { grid-column: 1 / -1; grid-row: 2; align-self: end; }
+  .management-access-card__chevron { grid-column: 2; grid-row: 1; }
+}
+
+// --------------------------------------------
+// TARJETA DE REPORTE
+// --------------------------------------------
+.reports-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px var(--app-gutter) calc(104px + env(safe-area-inset-bottom));
+
+  > ion-card { margin: 0; }
+}
+
+@media (min-width: 1024px) {
+  .reports-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+}
+
+.report-card {
+  &--critical { border-color: rgba(var(--ion-color-danger-rgb), 0.38); }
+
+  &__top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  &__title {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--app-text);
+  }
+
+  &__asset-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    margin-top: -3px;
+    border-radius: 8px;
+    font-size: 18px;
+    color: var(--app-accent-text);
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+
+  &__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--app-text-2);
+
+    ion-icon { font-size: 15px; color: var(--app-text-3); }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--app-border);
+
+    ion-button {
+      margin: 0;
+      height: 36px;
+      min-height: 36px;
+      font-size: 13px;
+    }
+
+    ion-button[fill="clear"] { margin-left: auto; }
+  }
+
+  &__hint {
+    font-size: 13px;
+    color: var(--app-text-2);
+  }
+}
+
+// --------------------------------------------
+// DETALLE DE REPORTE
+// --------------------------------------------
+.detail-content {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 var(--app-gutter) calc(var(--app-spacing-xl) + env(safe-area-inset-bottom));
+
+  ion-card, ion-card.surface-elevated {
+    margin: var(--app-spacing-md) 0;
+  }
+
+  ion-card.surface-elevated ion-item {
+    --background: transparent;
+    --padding-start: 0;
+  }
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+
+  ion-card-subtitle, .detail-folio {
+    font-family: var(--ion-font-family-mono);
+  }
+}
+
+.detail-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 22px;
+  line-height: 1.25;
+  margin-top: 10px;
+
+  ion-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 7px;
+    border-radius: 10px;
+    color: var(--app-accent-text);
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+  }
+}
+
+.detail-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--app-text-2);
+  margin-top: 4px;
+
+  ion-icon { font-size: 16px; }
+}
+
+.validation-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  ion-icon { font-size: 32px; flex-shrink: 0; }
+  h3 { margin: 0; font-size: 15px; }
+}
+
+.validation-pending p {
+  margin-top: 0;
+  margin-bottom: var(--app-spacing-md);
+}
+
+.technical-form {
+  display: grid;
+  gap: var(--app-spacing-md);
+}
+
+.technical-textarea {
+  width: 100%;
+  --background: transparent;
+  --color: var(--app-text);
+  --border-radius: var(--app-radius-sm);
+}
+
+.technical-form__note {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.detail-footer {
+  background: var(--app-bg);
+
+  ion-toolbar {
+    --background: var(--app-bg);
+    --border-color: var(--app-border);
+    --border-width: 1px 0 0 0;
+    --padding-top: var(--app-spacing-sm);
+    --padding-bottom: var(--app-spacing-sm);
+  }
+}
+
+.status-card__hint { margin: 0 0 12px; font-size: 13px; }
+
+.status-card__closed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--app-accent-text);
+  font-weight: 600;
+}
+
+.status-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+
+  &__btn {
+    margin: 0;
+    height: 46px;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 420px) {
+  .status-buttons { grid-template-columns: 1fr; }
+}
+
+.status-card__note {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+// --------------------------------------------
+// OVERLAYS: popovers, modales, alertas, toasts
+// --------------------------------------------
+ion-popover, ion-modal, ion-alert, ion-action-sheet, ion-loading, ion-picker {
+  --background: var(--app-surface);
+}
+
+ion-alert .alert-wrapper {
+  border-radius: 18px !important;
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow-pop) !important;
+}
+
+ion-alert .alert-button {
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+ion-toast {
+  --background: var(--app-text);
+  --color: var(--app-bg);
+  --border-radius: 12px;
+  --box-shadow: var(--app-shadow-pop);
+  --button-color: var(--app-bg);
+}
+
+ion-toast.ion-color {
+  --background: var(--ion-color-base);
+  --color: var(--ion-color-contrast);
+}
+
+.technician-picker-modal {
+  --width: min(640px, 94vw);
+  --height: min(600px, 84vh);
+  --border-radius: var(--app-radius-lg);
+  --background: var(--app-surface);
+  --box-shadow: var(--app-shadow-pop);
+  --overflow: auto;
+}
+
+ion-popover.account-menu-popover {
+  --width: 288px;
+  --background: var(--app-surface);
+  --box-shadow: var(--app-shadow-pop);
+  --offset-y: 8px;
+}
+
+ion-popover.account-menu-popover::part(content) {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  overflow: hidden;
+  transform-origin: top right;
+}
+
+.account-menu-popover {
+  ion-content { --background: var(--app-surface); }
+
+  .account-menu-list {
+    background: transparent;
+    padding: 6px;
+  }
+
+  .account-menu-item {
+    --background: transparent;
+    --background-hover: rgba(var(--ion-color-primary-rgb), 0.1);
+    --background-activated: rgba(var(--ion-color-primary-rgb), 0.16);
+    --color: var(--app-text);
+    --min-height: 44px;
+    --padding-start: 12px;
+    --inner-padding-end: 12px;
+    --border-radius: 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+
+    ion-icon {
+      margin-inline-end: 12px;
+      font-size: 19px;
+      color: var(--app-text-2);
+    }
+
+    ion-label { margin: var(--app-spacing-sm) 0; }
+
+    &--danger {
+      --background-hover: rgba(var(--ion-color-danger-rgb), 0.1);
+      --background-activated: rgba(var(--ion-color-danger-rgb), 0.16);
+
+      ion-icon, ion-label { color: var(--ion-color-danger); }
+    }
+  }
+
+  .account-menu-divider {
+    height: 1px;
+    margin: 4px 8px;
+    background: var(--app-border);
+  }
+
+  .account-menu-theme {
+    padding: 8px 10px 10px;
+
+    > span {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--app-text-2);
+      margin: 0 2px 8px;
+    }
+  }
+}
+
+// --------------------------------------------
+// MOVIMIENTO REDUCIDO
+// --------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.detail-folio {
+  font-family: var(--ion-font-family-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-text-2);
+}
+
+// Subtítulos de tarjeta usados como título de sección
+ion-card.surface-elevated ion-card-subtitle {
+  --color: var(--app-text);
+  font-family: var(--ion-font-family);
+  font-size: 13px;
+  font-weight: 600;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Reportes de falla · UTZAC",
+  "short_name": "Reportes UTZAC",
+  "description": "Levanta, atiende y da seguimiento a los reportes de falla de equipo y mobiliario de la UTZAC.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2F4F1",
+  "theme_color": "#31533C",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "assets/icon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuevo reporte", "url": "./tabs/new-report", "icons": [{ "src": "assets/icon/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -166,6 +166,28 @@ export class FailureReportService {
   }
 
   // --------------------------------------------
+  // PUT /api/reporte-fallas/:documentId/status
+  //
+  // El técnico asignado cambia el reporte al
+  // estado elegido (En_Proceso, Pendiente o
+  // Resuelto). Si el estado es el mismo, solo
+  // guarda diagnóstico y material.
+  // --------------------------------------------
+  setStatus(
+    documentId: string,
+    estado: 'En_Proceso' | 'Pendiente' | 'Resuelto',
+    payload: {
+      diagnostico_tecnico?: string;
+      material_requerido?: string;
+    } = {}
+  ): Observable<StrapiSingleResponse<FailureReport>> {
+    return this.http.put<StrapiSingleResponse<FailureReport>>(
+      `${this.endpoint}/${documentId}/status`,
+      { data: { estado, ...payload } }
+    );
+  }
+
+  // --------------------------------------------
   // DELETE /api/reporte-fallas/:documentId
   // --------------------------------------------
   delete(documentId: string): Observable<StrapiSingleResponse<FailureReport>> {

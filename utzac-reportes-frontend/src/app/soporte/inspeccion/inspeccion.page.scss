@@ -1,0 +1,275 @@
+.insp__intro { font-size: 14px; margin-bottom: 16px; max-width: 64ch; }
+
+.hide-sm { display: inline; }
+.show-sm { display: none; }
+@media (max-width: 599px) {
+  .hide-sm { display: none; }
+  .show-sm { display: inline; }
+}
+
+// ---------- Lista ----------
+.insp__rows { list-style: none; margin: 0; padding: 0; }
+
+.insp__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color 140ms ease;
+
+  &:first-child { border-top: 0; }
+  &:active { background: var(--sheet-2); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .insp__row:hover { background: var(--sheet-2); }
+}
+
+.insp__week {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  > ion-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand-text);
+  }
+
+  strong { display: block; font-size: 15px; font-weight: 600; }
+  small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+}
+
+.insp__tally {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.insp__actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 480px) {
+  .insp__row { grid-template-columns: minmax(0, 1fr); }
+  .insp__actions { grid-column: 1; grid-row: auto; margin-left: 44px; }
+  .insp__tally { margin-left: 52px; }
+}
+
+@media (min-width: 900px) {
+  .insp__row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .insp__tally { grid-column: 2; grid-row: 1; }
+  .insp__actions { grid-column: 3; grid-row: 1; }
+}
+
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+
+  ion-icon { font-size: 16px; }
+
+  &--ok { color: var(--st-res); }
+  &--bad { color: var(--st-pend); }
+}
+
+// ---------- Formulario ----------
+.insp__head {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+
+@media (min-width: 900px) {
+  .insp__head { grid-template-columns: 220px 1fr 1fr; }
+}
+
+.insp__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+
+.insp__sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+
+  strong { font-size: 15px; }
+}
+
+.insp__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+
+.key__box {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--sheet);
+  font-size: 9px;
+  font-weight: 700;
+
+  ion-icon { font-size: 14px; }
+}
+
+.key--ok .key__box { background: var(--st-res-bg); border-color: var(--st-res-line); color: var(--st-res); }
+.key--bad .key__box { background: var(--st-pend-bg); border-color: var(--st-pend-line); color: var(--st-pend); }
+.key--na .key__box { background: var(--sunken); color: var(--ink-3); }
+
+// Tabla del formato
+.grid { margin-bottom: 24px; }
+
+.grid__row {
+  display: grid;
+  grid-template-columns: 44px minmax(220px, 1fr) repeat(5, 64px) minmax(200px, 1fr);
+  align-items: stretch;
+  border-top: 1px solid var(--line);
+
+  &:first-child { border-top: 0; }
+
+  > * {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+
+  &--head {
+    background: var(--sheet-2);
+
+    > * {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .grid__day { justify-content: center; }
+    .is-today { color: var(--brand-text); }
+  }
+}
+
+.grid__no { justify-content: center; font-weight: 600; color: var(--ink-3); }
+.grid__act { font-size: 14px; font-weight: 500; line-height: 1.35; }
+.grid__input { min-height: 40px; padding: 8px 12px; font-size: 14px; }
+
+.cell {
+  appearance: none;
+  position: relative;
+  justify-content: center;
+  margin: 6px 4px;
+  padding: 0 !important;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  color: var(--ink-3);
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out);
+
+  ion-icon { font-size: 20px; }
+
+  &:active { transform: scale(0.93); }
+
+  &.is-today { border-color: var(--brand-text); border-width: 2px; }
+
+  &--ok { background: var(--st-res-bg); border-color: var(--st-res-line); color: var(--st-res); }
+  &--bad { background: var(--st-pend-bg); border-color: var(--st-pend-line); color: var(--st-pend); }
+  &--na { background: var(--sunken); color: var(--ink-3); }
+}
+
+.cell__na { font-size: 11px; font-weight: 700; }
+
+.cell__day { display: none; }
+
+// Celular: cada servicio es una tarjeta con los 5 días en fila
+@media (max-width: 899px) {
+  .grid__row--head { display: none; }
+
+  .grid__row {
+    grid-template-columns: 32px repeat(5, minmax(0, 1fr));
+    padding: 12px 10px 14px;
+    row-gap: 4px;
+
+    > * { padding: 0 4px; }
+  }
+
+  .grid__no { grid-column: 1; grid-row: 1; align-items: flex-start; padding-top: 2px; }
+  .grid__act { grid-column: 2 / -1; grid-row: 1; margin-bottom: 6px; }
+  .grid__obs { grid-column: 1 / -1; margin-top: 6px; }
+
+  .cell {
+    margin: 0 2px;
+    min-height: 52px;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cell__day {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .cell .cell__day { position: static; }
+  .cell--ok .cell__day, .cell--bad .cell__day { color: inherit; }
+  .grid__row > .cell:nth-of-type(1) { grid-column: 2; }
+}
+
+// Barra de guardado
+.insp__footer {
+  background: var(--sheet);
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.insp__footbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+
+  span { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+}

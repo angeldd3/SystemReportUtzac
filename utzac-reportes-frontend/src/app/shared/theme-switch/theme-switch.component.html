@@ -1,0 +1,14 @@
+<div class="ts" role="radiogroup" aria-label="Tema de color" [class.ts--frame]="onFrame" [class.ts--compact]="compact">
+  <button
+    *ngFor="let o of options"
+    type="button"
+    role="radio"
+    class="ts__opt"
+    [class.is-on]="(theme.mode$ | async) === o.value"
+    [attr.aria-checked]="(theme.mode$ | async) === o.value"
+    [attr.title]="'Tema: ' + o.label"
+    (click)="select(o.value, $event)">
+    <ion-icon [name]="o.icon" aria-hidden="true"></ion-icon>
+    <span>{{ o.label }}</span>
+  </button>
+</div>

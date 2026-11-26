@@ -4,12 +4,14 @@
   "info": {
     "singularName": "bitacora-soporte",
     "pluralName": "bitacora-soportes",
-    "displayName": "Bitácora de Soporte Técnico"
+    "displayName": "Bitácora de Soporte Técnico",
+    "description": "Formato SOPORTE TÉCNICO: servicios atendidos por el laboratorista"
   },
   "options": { "draftAndPublish": false },
   "attributes": {
-    "consecutivo": { "type": "integer", "required": true },
+    "consecutivo": { "type": "integer" },
     "fecha": { "type": "date", "required": true },
+    "solicitante_nombre": { "type": "string", "required": true, "maxLength": 150 },
     "solicitante": {
       "type": "relation",
       "relation": "manyToOne",
@@ -20,12 +22,18 @@
       "relation": "manyToOne",
       "target": "api::departamento.departamento"
     },
+    "direccion_departamento": { "type": "string", "maxLength": 150 },
     "servicio_realizado": { "type": "text", "required": true },
+    "medio_solicitud": {
+      "type": "enumeration",
+      "enum": ["Reporte_Falla", "Telefonico", "Verbal"],
+      "default": "Verbal",
+      "required": true
+    },
     "tipo_solicitud": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::tipo-solicitud.tipo-solicitud",
-      "required": true
+      "target": "api::tipo-solicitud.tipo-solicitud"
     },
     "firma_conformidad": { "type": "boolean", "default": false },
     "laboratorista": {

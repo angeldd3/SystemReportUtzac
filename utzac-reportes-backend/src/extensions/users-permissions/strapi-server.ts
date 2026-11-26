@@ -1,6 +1,18 @@
 export default (plugin) => {
   const routes = plugin.routes['content-api'].routes;
 
+  // ── Campo "telefono" en el usuario ──────────────────────────────
+  //
+  // Número de WhatsApp para recibir alertas.
+  // Strapi agrega la columna automáticamente a la
+  // tabla up_users al iniciar.
+  //
+  plugin.contentTypes.user.schema.attributes.telefono = {
+    type: 'string',
+    maxLength: 20,
+    configurable: true,
+  };
+
   plugin.controllers.user.findTechnicians = async (ctx) => {
     const technicians = await strapi.db
       .query('plugin::users-permissions.user')
@@ -8,7 +20,7 @@ export default (plugin) => {
         where: {
           role: { type: 'tecnico' },
         },
-        select: ['id', 'documentId', 'username', 'email'],
+        select: ['id', 'documentId', 'username', 'email', 'telefono'],
         populate: { role: { select: ['id', 'documentId', 'name', 'type'] } },
       });
 
@@ -57,6 +69,25 @@ export default (plugin) => {
       if (!username) {
         return ctx.badRequest(
           'El nombre de usuario es obligatorio.'
+        );
+      }
+
+      // Teléfono de WhatsApp (opcional). Solo se
+      // actualiza si viene en el cuerpo.
+      const telefonoEnviado =
+        Object.prototype.hasOwnProperty.call(body, 'telefono');
+
+      const telefono =
+        typeof body.telefono === 'string'
+          ? body.telefono.trim()
+          : '';
+
+      if (
+        telefono &&
+        !/^\+?[\d\s()-]{10,20}$/.test(telefono)
+      ) {
+        return ctx.badRequest(
+          'El teléfono debe tener al menos 10 dígitos.'
         );
       }
 
@@ -130,6 +161,9 @@ export default (plugin) => {
         data: {
           username,
           email,
+          ...(telefonoEnviado
+            ? { telefono: telefono || null }
+            : {}),
         },
       });
 
@@ -144,6 +178,7 @@ export default (plugin) => {
             'documentId',
             'username',
             'email',
+            'telefono',
             'provider',
             'confirmed',
             'blocked',

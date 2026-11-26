@@ -1,3 +1,66 @@
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+  <ion-split-pane contentId="main-content" when="(min-width: 1024px)" [disabled]="!signedIn">
+
+    <!-- Marco verde UTZAC (computadora) -->
+    <ion-menu contentId="main-content" menuId="app-nav" type="overlay" [disabled]="!signedIn" [swipeGesture]="false" class="frame">
+      <div class="frame__inner">
+        <div class="frame__brand">
+          <span class="frame__seal"><img src="assets/img/logo-utzac.jpg" alt="" width="44" height="44" /></span>
+          <span>
+            <strong>Reportes de falla</strong>
+            <small>UTZAC · Soporte técnico</small>
+          </span>
+        </div>
+
+        <nav class="frame__nav" aria-label="Secciones">
+          <div class="frame__group" *ngFor="let g of groups">
+            <span class="frame__group-title" *ngIf="g.title">{{ g.title }}</span>
+            <button
+              *ngFor="let item of g.items"
+              type="button"
+              class="frame__link"
+              [class.is-on]="isActive(item)"
+              [attr.aria-current]="isActive(item) ? 'page' : null"
+              (click)="go(item)">
+              <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+              <span>{{ item.label }}</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="frame__foot">
+          <app-theme-switch [onFrame]="true"></app-theme-switch>
+
+          <div class="frame__user">
+            <button type="button" class="frame__me" (click)="goProfile()" [class.is-on]="currentUrl === '/tabs/profile'">
+              <span class="frame__avatar" aria-hidden="true">{{ userInitial }}</span>
+              <span class="frame__who">
+                <strong>{{ userName }}</strong>
+                <small>{{ roleLabel }}</small>
+              </span>
+            </button>
+            <button type="button" class="frame__out" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión">
+              <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ion-menu>
+
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+  </ion-split-pane>
+
+  <!-- Barra inferior (celular) -->
+  <nav class="tabbar" *ngIf="showTabbar" aria-label="Secciones">
+    <button
+      *ngFor="let t of tabs"
+      type="button"
+      class="tabbar__item"
+      [class.is-on]="isActive(t)"
+      [attr.aria-current]="isActive(t) ? 'page' : null"
+      (click)="go(t)">
+      <ion-icon [name]="t.icon" aria-hidden="true"></ion-icon>
+      <span>{{ t.label }}</span>
+    </button>
+  </nav>
 </ion-app>

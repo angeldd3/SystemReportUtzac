@@ -48,6 +48,9 @@ export interface UserSummary {
   documentId: string;
   username: string;
   email: string;
+
+  // Número de WhatsApp para recibir alertas
+  telefono?: string | null;
 }
 
 // --------------------------------------------
@@ -84,6 +87,7 @@ export interface CreateUserPayload {
   username: string;
   email: string;
   password: string;
+  telefono?: string | null;
 
   // Normalmente Strapi solicita el id numérico
   // del rol para crear un usuario.
@@ -106,6 +110,7 @@ export interface UpdateUserPayload {
   username?: string;
   email?: string;
   password?: string;
+  telefono?: string | null;
 
   // Se permite number o string porque el endpoint
   // personalizado podría aceptar id numérico o
@@ -243,4 +248,5 @@ export interface RolesResponse {
 export interface UpdateMyProfilePayload {
   username: string;
   email: string;
+  telefono?: string | null;
 }

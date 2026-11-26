@@ -1,243 +1,107 @@
-<ion-header>
+<ion-header class="u-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button
-        defaultHref="/tabs/admin">
-      </ion-back-button>
+      <ion-back-button defaultHref="/tabs/admin" text=""></ion-back-button>
     </ion-buttons>
-
-    <ion-title>
-      Administrar tipos de solicitud
-    </ion-title>
+    <ion-title>Tipos de solicitud</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="solid" (click)="openCreate()">
+        <ion-icon name="add" slot="start" aria-hidden="true"></ion-icon>
+        <span class="hide-sm">Nuevo tipo</span><span class="show-sm">Nuevo</span>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-
-  <ion-refresher
-    slot="fixed"
-    (ionRefresh)="loadRequestTypes($event)">
-    <ion-refresher-content>
-    </ion-refresher-content>
+<ion-content class="u-content">
+  <ion-refresher slot="fixed" (ionRefresh)="loadRequestTypes($event)">
+    <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <div class="management-content">
+  <div class="u-page">
+    <p class="cat__intro">Servicios que el personal puede solicitar al levantar un reporte.</p>
 
-    <div class="management-heading">
-      <div>
-        <span class="eyebrow">Catálogo</span>
-        <h1>Tipos de solicitud</h1>
-        <p class="text-muted">
-          Gestiona los servicios disponibles al crear reportes.
-        </p>
-      </div>
-
-      <ion-button
-        class="btn-primary-action"
-        (click)="openCreate()">
-        <ion-icon
-          name="add-outline"
-          slot="start">
-        </ion-icon>
-        Nuevo tipo
-      </ion-button>
+    <div class="cat__tools">
+      <label class="u-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <span class="sr-only">Buscar</span>
+        <input type="search" [(ngModel)]="searchTerm" placeholder="Buscar tipo de solicitud" />
+        <button type="button" *ngIf="searchTerm" (click)="searchTerm = ''" aria-label="Borrar búsqueda">
+          <ion-icon name="close-circle" aria-hidden="true"></ion-icon>
+        </button>
+      </label>
     </div>
 
-    <ion-searchbar
-      class="management-searchbar"
-      placeholder="Buscar tipo de solicitud"
-      [(ngModel)]="searchTerm"
-      [debounce]="250">
-    </ion-searchbar>
-
-    <div
-      class="management-loading"
-      *ngIf="isLoading">
+    <div class="u-state" *ngIf="isLoading">
       <ion-spinner name="crescent"></ion-spinner>
-      <p class="text-muted">
-        Cargando tipos de solicitud...
-      </p>
+      <p>Cargando…</p>
     </div>
 
-    <div
-      class="management-error"
-      *ngIf="errorMessage && !isLoading">
-      <ion-icon name="alert-circle-outline"></ion-icon>
-      <h2>No se pudo cargar</h2>
+    <div class="u-state u-state--error" *ngIf="errorMessage && !isLoading">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <h3>No se pudo cargar</h3>
       <p>{{ errorMessage }}</p>
-
-      <ion-button
-        fill="outline"
-        (click)="loadRequestTypes()">
-        Reintentar
-      </ion-button>
+      <ion-button fill="outline" (click)="loadRequestTypes()">Reintentar</ion-button>
     </div>
 
-    <div
-      class="management-grid"
-      *ngIf="!isLoading && !errorMessage">
-
-      <ion-card
-        class="management-card"
-        *ngFor="
-          let requestType of filteredRequestTypes
-        ">
-
-        <ion-card-content>
-          <div class="management-card__body">
-
-            <div class="management-card__icon">
-              <ion-icon name="options-outline"></ion-icon>
-            </div>
-
-            <div class="management-card__information">
-              <h2>{{ requestType.nombre }}</h2>
-              <p class="text-muted">
-                Tipo de solicitud registrado
-              </p>
-            </div>
+    <div class="u-sheet" *ngIf="!isLoading && !errorMessage">
+      <div class="cat__count" *ngIf="filteredRequestTypes.length">{{ filteredRequestTypes.length }} tipos</div>
+      <ul class="cat__rows" *ngIf="filteredRequestTypes.length">
+        <li class="cat__row" *ngFor="let requestType of filteredRequestTypes">
+          <ion-icon class="cat__icon" name="list-outline" aria-hidden="true"></ion-icon>
+          <div class="cat__main">
+            <strong>{{ requestType.nombre }}</strong>
+            
           </div>
-
-          <div class="management-card__actions">
-            <ion-button
-              fill="clear"
-              color="primary"
-              (click)="openEdit(requestType)">
-              <ion-icon
-                name="create-outline"
-                slot="start">
-              </ion-icon>
+          <div class="cat__actions">
+            <ion-button size="small" fill="outline" (click)="openEdit(requestType)">
+              <ion-icon name="create-outline" slot="start" aria-hidden="true"></ion-icon>
               Editar
             </ion-button>
-
-            <ion-button
-              fill="clear"
-              color="danger"
-              [disabled]="
-                deletingDocumentId ===
-                requestType.documentId
-              "
-              (click)="confirmDelete(requestType)">
-
-              <ion-spinner
-                name="crescent"
-                *ngIf="
-                  deletingDocumentId ===
-                  requestType.documentId
-                ">
-              </ion-spinner>
-
-              <ion-icon
-                *ngIf="
-                  deletingDocumentId !==
-                  requestType.documentId
-                "
-                name="trash-outline"
-                slot="start">
-              </ion-icon>
-
-              <span
-                *ngIf="
-                  deletingDocumentId !==
-                  requestType.documentId
-                ">
-                Eliminar
-              </span>
+            <ion-button size="small" fill="clear" color="danger" [disabled]="deletingDocumentId === requestType.documentId"
+                        (click)="confirmDelete(requestType)" [attr.aria-label]="'Eliminar ' + requestType.nombre">
+              <ion-spinner name="crescent" *ngIf="deletingDocumentId === requestType.documentId"></ion-spinner>
+              <ion-icon *ngIf="deletingDocumentId !== requestType.documentId" name="trash-outline" slot="icon-only" aria-hidden="true"></ion-icon>
             </ion-button>
           </div>
-        </ion-card-content>
-      </ion-card>
-    </div>
+        </li>
+      </ul>
 
-    <div
-      class="management-empty"
-      *ngIf="
-        !isLoading &&
-        !errorMessage &&
-        filteredRequestTypes.length === 0
-      ">
-      <ion-icon name="options-outline"></ion-icon>
-      <h2>Sin tipos de solicitud</h2>
-      <p class="text-muted">
-        No hay resultados para mostrar.
-      </p>
+      <div class="u-state" *ngIf="!filteredRequestTypes.length">
+        <ion-icon name="file-tray-outline" aria-hidden="true"></ion-icon>
+        <h3>Sin tipos de solicitud</h3>
+        <p *ngIf="searchTerm">Nada coincide con «{{ searchTerm }}».</p>
+        <ion-button *ngIf="!searchTerm" (click)="openCreate()">Nuevo tipo</ion-button>
+      </div>
     </div>
   </div>
 </ion-content>
 
-<ion-modal
-  class="management-modal"
-  [isOpen]="isFormOpen"
-  (didDismiss)="closeForm()">
-
+<ion-modal class="cat__modal" [isOpen]="isFormOpen" (didDismiss)="closeForm()">
   <ng-template>
-    <ion-header>
+    <ion-header class="u-header">
       <ion-toolbar>
-        <ion-title>
-          {{
-            editingRequestType
-              ? 'Editar tipo de solicitud'
-              : 'Nuevo tipo de solicitud'
-          }}
-        </ion-title>
-
+        <ion-title>{{ editingRequestType ? 'Editar tipo de solicitud' : 'Nuevo tipo' }}</ion-title>
         <ion-buttons slot="end">
-          <ion-button
-            [disabled]="isSaving"
-            (click)="closeForm()">
-            Cerrar
+          <ion-button [disabled]="isSaving" (click)="closeForm()" aria-label="Cerrar">
+            <ion-icon name="close" slot="icon-only" aria-hidden="true"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-
-    <ion-content>
-      <form
-        class="management-form"
-        (ngSubmit)="save()">
-
-        <ion-input
-          fill="outline"
-          label="Nombre"
-          labelPlacement="stacked"
-          placeholder="Ej. Reparación"
-          name="nombre"
-          [(ngModel)]="formNombre"
-          [maxlength]="120"
-          [disabled]="isSaving"
-          required>
-        </ion-input>
-
-        <ion-note color="medium">
-          El nombre es obligatorio y no puede repetirse.
-        </ion-note>
-
-        <div class="form-actions">
-          <ion-button
-            type="button"
-            fill="outline"
-            [disabled]="isSaving"
-            (click)="closeForm()">
-            Cancelar
-          </ion-button>
-
-          <ion-button
-            type="submit"
-            class="btn-primary-action"
-            [disabled]="!canSave">
-
-            <ion-spinner
-              name="crescent"
-              *ngIf="isSaving">
-            </ion-spinner>
-
-            <span *ngIf="!isSaving">
-              {{
-                editingRequestType
-                  ? 'Guardar cambios'
-                  : 'Crear tipo'
-              }}
-            </span>
+    <ion-content class="u-content">
+      <form class="cat__form" (ngSubmit)="save()">
+          <div class="u-field">
+            <label for="cf-nombre">Nombre</label>
+            <input id="cf-nombre" class="u-input" name="nombre" maxlength="120" placeholder="Ej. Reparación"
+                   [(ngModel)]="formNombre" [disabled]="isSaving" required />
+            
+          </div>
+        <div class="cat__form-actions">
+          <ion-button type="button" fill="outline" [disabled]="isSaving" (click)="closeForm()">Cancelar</ion-button>
+          <ion-button type="submit" [disabled]="!canSave">
+            <ion-spinner name="crescent" *ngIf="isSaving" slot="start"></ion-spinner>
+            {{ editingRequestType ? 'Guardar cambios' : 'Crear tipo' }}
           </ion-button>
         </div>
       </form>

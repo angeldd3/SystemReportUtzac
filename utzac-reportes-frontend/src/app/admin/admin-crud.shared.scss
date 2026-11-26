@@ -1,297 +1,107 @@
 // ============================================
-// ADMIN CRUD SHARED
-// Estilos compartidos para páginas de gestión
+// Catálogos del administrador (departamentos,
+// edificios, tipos de solicitud y usuarios)
 // ============================================
 
-:host {
-  display: block;
+.cat__intro {
+  font-size: 14px;
+  margin-bottom: 16px;
+  max-width: 62ch;
 }
 
-.management-content {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding:
-    var(--app-spacing-md)
-    var(--app-spacing-md)
-    var(--app-spacing-xl);
-}
-
-.management-heading {
+.cat__tools {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--app-spacing-md);
-  margin-bottom: var(--app-spacing-md);
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
 
-  h1 {
-    font-size: 24px;
-    margin-top: var(--app-spacing-xs);
-    margin-bottom: 4px;
-  }
-
-  p {
-    margin: 0;
-    font-size: 13px;
-  }
+  .u-search { flex: 1 1 280px; max-width: 420px; }
 }
 
-.management-searchbar {
-  padding: 0;
-  margin-bottom: var(--app-spacing-md);
-
-  --background: var(--ion-card-background);
-  --border-radius: var(--app-radius-md);
-  --box-shadow: none;
-  --color: var(--ion-text-color);
-  --placeholder-color: var(--ion-color-medium);
-  --icon-color: var(--ion-color-medium);
-  --clear-button-color: var(--ion-color-medium);
+.cat__count {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
 }
 
-.management-grid {
-  display: grid;
-  grid-template-columns:
-    repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--app-spacing-sm);
-}
-
-.management-card {
+.cat__rows {
+  list-style: none;
   margin: 0;
-  box-shadow: none;
-  border: 1px solid var(--ion-border-color);
-  border-left: 4px solid var(--ion-color-primary);
-
-  ion-card-content {
-    padding: var(--app-spacing-md);
-  }
-
-  &__body {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  &__icon {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    border-radius: var(--app-radius-sm);
-    color: var(--ion-color-primary);
-    background: rgba(
-      var(--ion-color-primary-rgb),
-      0.12
-    );
-
-    ion-icon {
-      font-size: 22px;
-    }
-  }
-
-  &__information {
-    min-width: 0;
-    flex: 1;
-
-    h2 {
-      margin: 0 0 4px;
-      font-size: 15px;
-      overflow-wrap: anywhere;
-    }
-
-    p {
-      margin: 0;
-      font-size: 12px;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--app-spacing-xs);
-    margin-top: var(--app-spacing-sm);
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2px;
-    margin-top: var(--app-spacing-sm);
-    padding-top: var(--app-spacing-sm);
-    border-top: 1px solid var(--ion-border-color);
-
-    ion-button {
-      height: 38px;
-      margin: 0;
-    }
-  }
+  padding: 0;
 }
 
-.management-loading,
-.management-error,
-.management-empty {
-  min-height: 260px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--app-spacing-xl);
-  text-align: center;
-
-  ion-spinner {
-    width: 34px;
-    height: 34px;
-  }
-
-  ion-icon {
-    font-size: 48px;
-    color: var(--ion-color-medium);
-    margin-bottom: var(--app-spacing-sm);
-  }
-
-  h2 {
-    font-size: 17px;
-    margin-bottom: 4px;
-  }
-
-  p {
-    margin: 0 0 var(--app-spacing-md);
-    font-size: 13px;
-  }
-}
-
-.management-error {
-  ion-icon {
-    color: var(--ion-color-danger);
-  }
-}
-
-// --------------------------------------------
-// MODAL DEL FORMULARIO
-// --------------------------------------------
-.management-modal {
-  --width: min(680px, 96vw);
-  --height: min(720px, 92vh);
-  --border-radius: var(--app-radius-lg);
-  --background: var(--ion-overlay-background-color);
-  --box-shadow: var(--app-shadow-card);
-}
-
-.management-form {
+.cat__row {
   display: grid;
-  gap: var(--app-spacing-md);
-  padding:
-    var(--app-spacing-md)
-    var(--app-spacing-md)
-    var(--app-spacing-xl);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
 
-  ion-input,
-  ion-select {
-    --background: transparent;
-    --color: var(--ion-text-color);
-    --border-color: var(--ion-border-color);
-    --highlight-color-focused:
-      var(--ion-color-primary);
-    --border-radius: var(--app-radius-sm);
-  }
+  &:first-child { border-top: 0; }
+}
 
-  ion-note {
+.cat__icon {
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+}
+
+.cat__main {
+  min-width: 0;
+
+  strong {
     display: block;
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
   }
 }
 
-.form-section {
-  display: grid;
-  gap: var(--app-spacing-sm);
-
-  &__title {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ion-color-medium);
-  }
-}
-
-.form-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--app-spacing-sm);
-  margin-top: var(--app-spacing-sm);
-
-  ion-button {
-    margin: 0;
-  }
-}
-
-.toggle-group {
-  display: grid;
-  gap: var(--app-spacing-sm);
-}
-
-.toggle-row {
-  min-height: 58px;
+.cat__actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--app-spacing-md);
-  padding: var(--app-spacing-sm) var(--app-spacing-md);
-  border: 1px solid var(--ion-border-color);
-  border-radius: var(--app-radius-sm);
-
-  &__text {
-    h3 {
-      margin: 0 0 2px;
-      font-size: 14px;
-    }
-
-    p {
-      margin: 0;
-      font-size: 12px;
-    }
-  }
+  gap: 4px;
 }
 
-@media (hover: hover) {
-  .management-card {
-    transition:
-      transform 0.18s ease,
-      border-color 0.18s ease;
-
-    &:hover {
-      transform: translateY(-2px);
-      border-color: var(--ion-color-primary);
-    }
-  }
+@media (max-width: 520px) {
+  .cat__row { grid-template-columns: auto minmax(0, 1fr); }
+  .cat__actions { grid-column: 2; }
 }
 
-@media (max-width: 600px) {
-  .management-heading {
-    flex-direction: column;
+.cat__form {
+  display: grid;
+  gap: 20px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px var(--gutter) 32px;
+}
 
-    ion-button {
-      width: 100%;
-      margin: 0;
-    }
-  }
+.cat__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
 
-  .management-grid {
-    grid-template-columns: 1fr;
-  }
+.hide-sm { display: inline; }
+.show-sm { display: none; }
 
-  .management-modal {
-    --width: 100%;
-    --height: 100%;
-    --border-radius: 0;
-  }
-
-  .form-actions {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 599px) {
+  .hide-sm { display: none; }
+  .show-sm { display: inline; }
 }

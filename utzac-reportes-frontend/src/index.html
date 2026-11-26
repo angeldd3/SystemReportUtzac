@@ -1,26 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es-MX">
 
 <head>
   <meta charset="utf-8" />
-  <title>Ionic App</title>
+  <title>Reportes de falla · UTZAC</title>
 
   <base href="/" />
 
-  <meta name="color-scheme" content="light dark" />
-  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Sistema de reportes de falla de la Universidad Tecnológica de Zacatecas." />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#31533C" />
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="msapplication-tap-highlight" content="no" />
 
   <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png" />
 
-  <!-- add to homescreen for ios -->
+  <!-- PWA en iOS / Android -->
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Reportes UTZAC" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Aplica el tema guardado antes de pintar para evitar un destello -->
+  <script>
+    (function () {
+      var mode = 'system';
+      try { mode = localStorage.getItem('utzac-theme') || 'system'; } catch (e) {}
+      var light = mode === 'light' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
+      var root = document.documentElement;
+      root.classList.add(light ? 'theme-light' : 'theme-dark');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', light ? '#31533C' : '#1F3527');
+    })();
+  </script>
 </head>
 
 <body>
   <app-root></app-root>
+  <noscript>Esta aplicación necesita JavaScript para funcionar.</noscript>
 </body>
 
 </html>

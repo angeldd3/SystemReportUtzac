@@ -23,7 +23,7 @@
   side="bottom"
   alignment="end"
   [showBackdrop]="false"
-  [dismissOnSelect]="true"
+  [dismissOnSelect]="false"
   (didDismiss)="closeMenu()">
 
   <ng-template>
@@ -47,6 +47,14 @@
 
           <ion-label>Perfil</ion-label>
         </ion-item>
+
+        <div class="account-menu-divider"></div>
+
+        <!-- Tema -->
+        <div class="account-menu-theme">
+          <span>Tema</span>
+          <app-theme-switch></app-theme-switch>
+        </div>
 
         <div class="account-menu-divider"></div>
 

@@ -44,10 +44,21 @@ export class ManageUsersPage {
 
   formUsername = '';
   formEmail = '';
+  formTelefono = '';
   formPassword = '';
   formRoleId: number | null = null;
   formConfirmed = true;
   formBlocked = false;
+
+  /** Nombre del rol con acentos para mostrar ("Tecnico" → "Técnico"). */
+  roleLabel(name?: string | null): string {
+    if (!name) return 'Sin rol';
+    const map: Record<string, string> = {
+      tecnico: 'Técnico', 'técnico': 'Técnico',
+      administrador: 'Administrador', usuario: 'Usuario', authenticated: 'Usuario',
+    };
+    return map[name.toLowerCase()] ?? name;
+  }
 
   constructor(
     private usersService: UsersService,
@@ -91,10 +102,17 @@ export class ManageUsersPage {
     );
   }
 
+  // Vacío o con al menos 10 dígitos
+  get isTelefonoValid(): boolean {
+    const digits = this.formTelefono.replace(/\D/g, '');
+    return digits.length === 0 || (digits.length >= 10 && digits.length <= 15);
+  }
+
   get canSave(): boolean {
     const basicDataComplete =
       this.formUsername.trim().length > 0 &&
       this.formEmail.trim().length > 0 &&
+      this.isTelefonoValid &&
       this.formRoleId !== null;
 
     const passwordComplete =
@@ -147,6 +165,7 @@ export class ManageUsersPage {
 
     this.formUsername = '';
     this.formEmail = '';
+    this.formTelefono = '';
     this.formPassword = '';
     this.formRoleId =
       this.assignableRoles[0]?.id ?? null;
@@ -162,6 +181,7 @@ export class ManageUsersPage {
 
     this.formUsername = user.username;
     this.formEmail = user.email;
+    this.formTelefono = user.telefono ?? '';
     this.formPassword = '';
     this.formRoleId = user.role?.id ?? null;
 
@@ -181,6 +201,7 @@ export class ManageUsersPage {
 
     this.formUsername = '';
     this.formEmail = '';
+    this.formTelefono = '';
     this.formPassword = '';
     this.formRoleId = null;
     this.formConfirmed = true;
@@ -194,6 +215,7 @@ export class ManageUsersPage {
       .toLowerCase();
 
     const password = this.formPassword.trim();
+    const telefono = this.formTelefono.trim() || null;
 
     if (
       !username ||
@@ -210,6 +232,7 @@ export class ManageUsersPage {
       const payload: UpdateUserPayload = {
         username,
         email,
+        telefono,
         role: this.formRoleId,
         confirmed: this.formConfirmed,
         blocked: this.formBlocked,
@@ -256,6 +279,7 @@ export class ManageUsersPage {
       username,
       email,
       password,
+      telefono,
       role: this.formRoleId,
       confirmed: this.formConfirmed,
       blocked: this.formBlocked,

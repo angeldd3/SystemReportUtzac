@@ -5,10 +5,14 @@ import { TechnicianPickerComponent } from '../technician-picker/technician-picke
 
 
 import { LogoutButtonComponent } from '../logout-button/logout-button.component';
+import { ThemeSwitchComponent } from '../theme-switch/theme-switch.component';
+import { StatusChipComponent } from '../status-chip/status-chip.component';
+import { SealRingComponent } from '../seal-ring/seal-ring.component';
+import { ReportTrackComponent } from '../report-track/report-track.component';
 
 @NgModule({
-  declarations: [LogoutButtonComponent, TechnicianPickerComponent],
+  declarations: [LogoutButtonComponent, TechnicianPickerComponent, ThemeSwitchComponent, StatusChipComponent, SealRingComponent, ReportTrackComponent],
   imports: [CommonModule, IonicModule],
-  exports: [LogoutButtonComponent, TechnicianPickerComponent],
+  exports: [LogoutButtonComponent, TechnicianPickerComponent, ThemeSwitchComponent, StatusChipComponent, SealRingComponent, ReportTrackComponent],
 })
 export class SharedModule {}

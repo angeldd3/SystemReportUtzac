@@ -1,0 +1,19 @@
+<div class="seal" [style.width.px]="size" [style.height.px]="size" role="img"
+     [attr.aria-label]="value + ' de ' + total + ' resueltos'">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <path id="seal-legend" d="M 50 50 m -33.5 0 a 33.5 33.5 0 1 1 67 0 a 33.5 33.5 0 1 1 -67 0" />
+    </defs>
+    <circle class="seal__edge" cx="50" cy="50" r="49.4" />
+    <circle class="seal__track" cx="50" cy="50" [attr.r]="r" />
+    <circle class="seal__arc" cx="50" cy="50" [attr.r]="r" [attr.stroke-dasharray]="c" [style.--off]="offset" />
+    <circle class="seal__edge" cx="50" cy="50" r="38.6" />
+    <text class="seal__legend">
+      <textPath href="#seal-legend" startOffset="0">RESUELTOS · UTZAC · SOPORTE TÉCNICO ·</textPath>
+    </text>
+  </svg>
+  <div class="seal__center">
+    <strong>{{ pctLabel }}</strong>
+    <small>{{ value }} de {{ total }}</small>
+  </div>
+</div>

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ToastController } from '@ionic/angular';
+import { AlertController, ToastController } from '@ionic/angular';
 import {
   finalize,
   switchMap,
@@ -38,6 +38,7 @@ export class ProfilePage {
 
   formUsername = '';
   formEmail = '';
+  formTelefono = '';
 
   currentPassword = '';
   newPassword = '';
@@ -47,7 +48,21 @@ export class ProfilePage {
     private authService: AuthService,
     private usersService: UsersService,
     private toastController: ToastController,
+    private alertController: AlertController,
   ) {}
+
+  /** Cerrar sesión (en celular la cuenta vive en esta pantalla). */
+  async logout(): Promise<void> {
+    const alert = await this.alertController.create({
+      header: 'Cerrar sesión',
+      message: '¿Seguro que quieres cerrar tu sesión?',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Cerrar sesión', role: 'destructive', handler: () => this.authService.logout() },
+      ],
+    });
+    await alert.present();
+  }
 
   // Ionic ejecuta este método cada vez que
   // la página vuelve a mostrarse.
@@ -151,6 +166,17 @@ export class ProfilePage {
       .test(email);
   }
 
+  // Vacío o con al menos 10 dígitos
+  get isTelefonoValid(): boolean {
+    const digits =
+      this.formTelefono.replace(/\D/g, '');
+
+    return (
+      digits.length === 0 ||
+      (digits.length >= 10 && digits.length <= 15)
+    );
+  }
+
   get hasProfileChanges(): boolean {
     if (!this.user) {
       return false;
@@ -160,7 +186,9 @@ export class ProfilePage {
       this.formUsername.trim() !==
         this.user.username ||
       this.formEmail.trim().toLowerCase() !==
-        this.user.email.toLowerCase()
+        this.user.email.toLowerCase() ||
+      this.formTelefono.trim() !==
+        (this.user.telefono ?? '')
     );
   }
 
@@ -169,6 +197,7 @@ export class ProfilePage {
       Boolean(this.user) &&
       this.formUsername.trim().length >= 3 &&
       this.isEmailValid &&
+      this.isTelefonoValid &&
       this.hasProfileChanges &&
       !this.isSavingProfile
     );
@@ -248,6 +277,9 @@ export class ProfilePage {
         this.formEmail
           .trim()
           .toLowerCase(),
+
+      telefono:
+        this.formTelefono.trim() || null,
     };
 
     this.isSavingProfile = true;
@@ -365,6 +397,9 @@ export class ProfilePage {
 
     this.formEmail =
       user.email;
+
+    this.formTelefono =
+      user.telefono ?? '';
   }
 
   private clearPasswordForm(): void {

@@ -1,446 +1,190 @@
-// ============================================
-// NEW-REPORT.PAGE.SCSS
-// Formulario de nuevo reporte en 3 pasos.
-// Usa los tokens de variables.scss (radios,
-// colores, tipografía) para mantenerse coherente
-// con el resto de la app.
-// ============================================
-
-// --------------------------------------------
-// CONTENEDOR GENERAL
-// --------------------------------------------
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: var(--app-spacing-xl) var(--app-spacing-lg);
-
-  ion-spinner {
-    width: 32px;
-    height: 32px;
-  }
-}
-
-.form-container {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  padding-bottom: calc(var(--app-spacing-xl) * 3);
-}
-
-// --------------------------------------------
-// STEPPER HEADER
-// Tres burbujas numeradas con líneas conectoras.
-// Las líneas se posicionan absolutas relativas
-// al contenedor .stepper.
-// --------------------------------------------
-.stepper {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0;
-  padding: var(--app-spacing-lg) var(--app-spacing-md) var(--app-spacing-md);
-}
-
-.stepper__step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  z-index: 1;
-  width: 80px;
-  cursor: default;
-
-  &--completed {
-    cursor: pointer;
-  }
-}
-
-.stepper__bubble {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--ion-card-background);
-  border: 2px solid var(--ion-border-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ion-color-medium);
-  transition: background 0.25s, border-color 0.25s, color 0.25s;
-
-  .stepper__step--active & {
-    background: var(--ion-color-primary);
-    border-color: var(--ion-color-primary);
-    color: var(--ion-color-primary-contrast);
-  }
-
-  .stepper__step--completed & {
-    background: color-mix(in srgb, var(--ion-color-primary) 20%, transparent);
-    border-color: var(--ion-color-primary);
-    color: var(--ion-color-primary);
-  }
-
-  ion-icon {
-    font-size: 16px;
-  }
-}
-
-.stepper__label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--ion-color-medium);
-  text-transform: uppercase;
-
-  .stepper__step--active & {
-    color: var(--ion-color-primary);
-  }
-
-  .stepper__step--completed & {
-    color: var(--ion-color-primary);
-    opacity: 0.75;
-  }
-}
-
-// Líneas conectoras — posicionadas absolutas entre burbujas
-.stepper__connector {
-  position: absolute;
-  top: calc(var(--app-spacing-lg) + 17px); // mitad de la burbuja
-  height: 2px;
-  width: 56px; // espacio entre burbujas de 80px
-  background: var(--ion-border-color);
-  transition: background 0.3s;
-
-  &--done {
-    background: var(--ion-color-primary);
-  }
-
-  &--1 {
-    left: calc(50% - 80px + 36px); // tras burbuja 1
-  }
-
-  &--2 {
-    left: calc(50% + 36px); // tras burbuja 2
-  }
-}
-
-// --------------------------------------------
-// PANEL DE PASO
-// --------------------------------------------
-.step-panel {
-  flex: 1;
-  padding: var(--app-spacing-md);
-
-  &__header {
-    margin-bottom: var(--app-spacing-lg);
-
-    h2 {
-      margin-bottom: var(--app-spacing-xs);
-    }
-
-    p.text-muted {
-      margin: 0;
-      font-size: 14px;
-    }
-  }
-}
-
-// --------------------------------------------
-// GRUPOS DE CAMPO
-// --------------------------------------------
-.field-group {
-  margin-bottom: var(--app-spacing-lg);
-
-  &__label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ion-color-medium);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    margin-bottom: var(--app-spacing-sm);
-  }
-
-  &__hint {
-    font-size: 12px;
-    color: var(--ion-color-medium);
-    margin: var(--app-spacing-xs) 0 0 0;
-    opacity: 0.75;
-  }
-}
-
-// --------------------------------------------
-// SELECT PERSONALIZADO
-// El select nativo está oculto detrás de un
-// wrapper estilizado para mantener coherencia
-// con el resto de la UI oscura.
-// --------------------------------------------
-.select-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  background: var(--ion-card-background);
-  border: 1.5px solid var(--ion-border-color);
-  border-radius: var(--app-radius-md);
-  transition: border-color 0.2s;
-
-  &:focus-within {
-    border-color: var(--ion-color-primary);
-  }
-
-  &__icon {
-    position: absolute;
-    left: 14px;
-    font-size: 18px;
-    color: var(--ion-color-medium);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  &__chevron {
-    position: absolute;
-    right: 14px;
-    font-size: 16px;
-    color: var(--ion-color-medium);
-    pointer-events: none;
-    z-index: 1;
-  }
-}
-
-.native-select {
-  width: 100%;
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--ion-text-color);
-  font-family: var(--ion-font-family);
-  font-size: 15px;
-  font-weight: 500;
-  padding: 14px 44px 14px 44px;
-  cursor: pointer;
-
-  option {
-    background: var(--ion-card-background);
-    color: var(--ion-text-color);
-  }
-
-  &--empty {
-    color: var(--ion-color-medium);
-  }
-}
-
-// --------------------------------------------
-// TEXTAREA PERSONALIZADO
-// --------------------------------------------
-.textarea-wrapper {
-  position: relative;
-  background: var(--ion-card-background);
-  border: 1.5px solid var(--ion-border-color);
-  border-radius: var(--app-radius-md);
-  transition: border-color 0.2s;
-
-  &:focus-within {
-    border-color: var(--ion-color-primary);
-  }
-
-  &__icon {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    font-size: 18px;
-    color: var(--ion-color-medium);
-    pointer-events: none;
-  }
-}
-
-.native-textarea {
-  width: 100%;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--ion-text-color);
-  font-family: var(--ion-font-family);
-  font-size: 15px;
-  line-height: 1.5;
-  padding: 14px 14px 14px 44px;
-  resize: none;
-  min-height: 80px;
-
-  &::placeholder {
-    color: var(--ion-color-medium);
-    opacity: 0.7;
-  }
-}
-
-// --------------------------------------------
-// CHIPS DE TIPO DE ACTIVO
-// Tres botones de selección visual con ícono
-// --------------------------------------------
-.asset-chips {
+// ---------- Pasos ----------
+.steps {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--app-spacing-sm);
+  gap: 6px;
 }
 
-.asset-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.steps__item button {
+  appearance: none;
+  width: 100%;
+  display: grid;
   gap: 8px;
-  padding: var(--app-spacing-md) var(--app-spacing-sm);
-  background: var(--ion-card-background);
-  border: 1.5px solid var(--ion-border-color);
-  border-radius: var(--app-radius-md);
-  color: var(--ion-color-medium);
-  font-family: var(--ion-font-family);
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 3px solid var(--line);
+  background: none;
+  text-align: left;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: border-color 200ms var(--ease-out);
+}
+
+.steps__num {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--sheet);
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 700;
+
+  ion-icon { font-size: 14px; }
+}
+
+.steps__label {
   font-size: 13px;
   font-weight: 600;
+  color: var(--ink-3);
+}
+
+.steps__item.is-done button { border-bottom-color: var(--brand-text); }
+.steps__item.is-done .steps__num { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
+
+.steps__item.is-on button { border-bottom-color: var(--brand-text); }
+.steps__item.is-on .steps__num { border-color: var(--brand-text); background: var(--sheet); color: var(--brand-text); }
+.steps__item.is-on .steps__label { color: var(--ink); }
+
+// ---------- Paneles ----------
+.nr__panel {
+  padding: 22px 20px 24px;
+  animation: panel-in 260ms var(--ease-out) both;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.nr__head {
+  margin-bottom: 22px;
+
+  h1 { font-size: 22px; }
+  p { margin-top: 6px; font-size: 14px; }
+}
+
+.nr__fields { display: grid; gap: 20px; }
+
+.nr__opt { font-weight: 500; color: var(--ink-3); }
+
+.nr__short { min-height: 72px; }
+
+// Tipo de activo
+.assets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.asset {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--sheet);
+  color: var(--ink-2);
+  font: 600 13px/1.2 var(--font);
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 160ms var(--ease-out);
 
-  &--selected {
-    border-color: var(--ion-color-primary);
-    color: var(--ion-color-primary);
-    background: color-mix(in srgb, var(--ion-color-primary) 10%, transparent);
-  }
+  ion-icon { font-size: 26px; }
 
-  &__icon {
-    font-size: 24px;
-  }
-}
+  &:active { transform: scale(0.97); }
 
-// --------------------------------------------
-// TARJETA DE RESUMEN (Paso 3)
-// --------------------------------------------
-.summary-card-preview {
-  background: var(--ion-card-background);
-  border-radius: var(--app-radius-md);
-  padding: var(--app-spacing-md);
-  border: 1px solid var(--ion-border-color);
-  margin-bottom: var(--app-spacing-md);
-}
-
-.summary-section {
-  padding: var(--app-spacing-xs) 0;
-
-  &__title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--ion-color-primary);
-    margin: 0 0 var(--app-spacing-sm) 0;
-
-    ion-icon {
-      font-size: 14px;
-    }
+  &.is-on {
+    border-color: var(--brand-text);
+    background: var(--brand-soft);
+    color: var(--brand-text);
+    box-shadow: inset 0 0 0 1px var(--brand-text);
   }
 }
 
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--app-spacing-sm);
-  padding: 6px 0;
-
-  &__label {
-    font-size: 13px;
-    color: var(--ion-color-medium);
-    flex-shrink: 0;
-    min-width: 110px;
-  }
-
-  &__value {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ion-text-color);
-    text-align: right;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  &__icon {
-    font-size: 14px;
-    color: var(--ion-color-primary);
-  }
+@media (hover: hover) and (pointer: fine) {
+  .asset:not(.is-on):hover { border-color: var(--ink-3); color: var(--ink); }
 }
 
-.summary-description {
-  font-size: 14px;
-  color: var(--ion-text-color);
-  line-height: 1.5;
-  margin: 0;
+// ---------- Revisión: oficio ----------
+.nr__review {
+  padding: 0;
+  display: grid;
+  gap: 16px;
 }
 
-// --------------------------------------------
-// AVISO DE ESTADO INICIAL
-// --------------------------------------------
-.status-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--app-spacing-sm);
-  background: color-mix(in srgb, var(--ion-color-secondary) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ion-color-secondary) 30%, transparent);
-  border-radius: var(--app-radius-md);
-  padding: var(--app-spacing-md);
+.nr__review .nr__head { margin-bottom: 0; }
 
-  &__icon {
-    font-size: 20px;
-    color: var(--ion-color-secondary);
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  p {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ion-text-color);
-    line-height: 1.5;
-
-    strong {
-      color: var(--ion-color-secondary);
-      font-weight: 700;
-    }
-  }
+.oficio {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
 }
 
-// --------------------------------------------
-// BARRA DE NAVEGACIÓN INFERIOR
-// Fija al fondo para que siempre sea visible
-// sin importar el alto del contenido.
-// --------------------------------------------
-.nav-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+.oficio__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 2px solid var(--brand-text);
+
+  img { border-radius: 50%; background: #FFFFFF; }
+
+  strong { display: block; font-size: 15px; }
+  small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+}
+
+.oficio__folio {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (min-width: 560px) {
+  .oficio__head { grid-template-columns: auto 1fr auto; }
+  .oficio__folio { grid-column: auto; }
+}
+
+.oficio__body { padding: 16px 18px 18px; }
+
+.oficio__asset {
   display: flex;
   align-items: center;
-  gap: var(--app-spacing-sm);
-  padding: var(--app-spacing-sm) var(--app-spacing-md)
-    calc(var(--app-spacing-md) + env(safe-area-inset-bottom, 0px));
-  background: var(--ion-background-color);
-  border-top: 1px solid var(--ion-border-color);
-  z-index: 10;
+  gap: 6px;
 
-  &__back,
-  &__cancel {
-    flex-shrink: 0;
-  }
+  ion-icon { color: var(--brand-text); }
+}
 
-  &__next {
-    flex: 1;
-  }
+// ---------- Barra inferior ----------
+.nr__footer {
+  background: var(--sheet);
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.nr__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+}
+
+.nr__next {
+  flex: 1;
+  min-height: 48px;
+}
+
+@media (min-width: 768px) {
+  .nr__next { flex: 0 0 auto; margin-left: auto; min-width: 200px; }
+  .nr__panel { padding: 28px 30px 30px; }
 }

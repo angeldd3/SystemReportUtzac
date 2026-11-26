@@ -65,6 +65,7 @@ export interface FailureReport {
   folio: string;
   fecha_hora: string; // ISO datetime
   tipo_activo: AssetType;
+  descripcion_activo?: string | null;   // qué es: "Computadora de escritorio", "Silla"...
   especificaciones_equipo?: string | null;
   descripcion_falla: string;
   diagnostico_tecnico?: string | null;
@@ -95,6 +96,7 @@ export interface CreateFailureReportPayload {
   folio: string;
   fecha_hora: string;
   tipo_activo: AssetType;
+  descripcion_activo?: string;
   especificaciones_equipo?: string;
   descripcion_falla: string;
   diagnostico_tecnico?: string;

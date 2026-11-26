@@ -119,6 +119,13 @@ const routes: Routes = [
     ],
   },
 
+  // Apartados de Soporte Técnico (Técnico y Administrador)
+  {
+    path: 'inspeccion',
+    loadChildren: () =>
+      import('../soporte/inspeccion/inspeccion.module').then(m => m.InspeccionPageModule),
+  },
+
   {
     path: 'manage-departments',
     loadChildren: () =>

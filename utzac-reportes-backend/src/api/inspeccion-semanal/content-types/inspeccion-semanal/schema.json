@@ -4,7 +4,8 @@
   "info": {
     "singularName": "inspeccion-semanal",
     "pluralName": "inspeccion-semanals",
-    "displayName": "Inspección Semanal"
+    "displayName": "Inspección Semanal",
+    "description": "Formato de inspección semanal del Departamento de Soporte Técnico"
   },
   "options": { "draftAndPublish": false },
   "attributes": {
@@ -12,10 +13,11 @@
     "realizado_por": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "plugin::users-permissions.user",
-      "required": true
+      "target": "plugin::users-permissions.user"
     },
-    "cargo": { "type": "string" },
+    "realizado_por_nombre": { "type": "string", "maxLength": 150 },
+    "cargo": { "type": "string", "maxLength": 150 },
+    "firmado": { "type": "boolean", "default": false },
     "detalle": {
       "type": "component",
       "repeatable": true,

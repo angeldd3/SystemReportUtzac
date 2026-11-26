@@ -1,0 +1,116 @@
+.soporte-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 12px 96px;
+}
+
+.soporte-heading {
+  margin: 4px 4px 8px;
+
+  p {
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+}
+
+.soporte-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  ion-searchbar {
+    flex: 1;
+    padding: 0;
+  }
+
+  &__month {
+    max-width: 200px;
+  }
+}
+
+.loading-state,
+.error-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 16px;
+}
+
+.error-state__icon,
+.empty-state__icon {
+  font-size: 44px;
+  color: var(--ion-color-medium);
+}
+
+.bitacora-card {
+  margin: 10px 0;
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__title {
+    font-size: 17px;
+  }
+
+  &__service {
+    margin: 0 0 8px;
+    color: var(--ion-text-color);
+  }
+}
+
+.bitacora-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 560px;
+  margin: 0 auto;
+
+  &__label {
+    font-size: 13px;
+    color: var(--ion-color-medium);
+    margin-bottom: -8px;
+  }
+
+  &__toggle {
+    --padding-start: 0;
+    --background: transparent;
+  }
+}
+
+.report-card {
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ion-color-medium);
+
+    ion-icon {
+      font-size: 16px;
+    }
+  }
+}
+
+.medio-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  ion-button {
+    margin: 0;
+    text-transform: none;
+  }
+}

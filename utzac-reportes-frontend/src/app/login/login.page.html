@@ -1,64 +1,75 @@
-<ion-content [fullscreen]="true" class="login-content">
+<ion-content [fullscreen]="true" class="login">
+  <div class="login__layout">
 
-  <div class="login-container">
-
-    <!-- Logo / marca -->
-    <div class="login-brand">
-      <div class="login-brand__icon">
-        <ion-icon name="construct-outline"></ion-icon>
+    <!-- Marco institucional -->
+    <section class="login__frame">
+      <div class="login__seal">
+        <img src="assets/img/logo-utzac.jpg" alt="Sello de la Universidad Tecnológica del Estado de Zacatecas" width="132" height="132" />
       </div>
-      <h1>Sistema de Reportes</h1>
-      <p class="text-muted">Laboratorio</p>
-    </div>
+      <div class="login__frame-text">
+        <h1>Reportes de falla</h1>
+        <p>Departamento de Soporte Técnico</p>
+      </div>
+      <ul class="login__facts">
+        <li><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon> Levanta un reporte desde el salón o la oficina</li>
+        <li><ion-icon name="construct-outline" aria-hidden="true"></ion-icon> Sigue su atención paso a paso</li>
+        <li><ion-icon name="download-outline" aria-hidden="true"></ion-icon> Descarga el formato oficial en PDF</li>
+      </ul>
+    </section>
 
     <!-- Formulario -->
-    <div class="login-form">
+    <section class="login__form-wrap">
+      <form class="login__form" (ngSubmit)="login()" autocomplete="on">
+        <div class="login__form-head">
+          <h2>Inicia sesión</h2>
+          <p>Usa tu correo institucional o tu usuario.</p>
+        </div>
 
-      <div class="field-group">
-        <label class="field-group__label">Correo o usuario</label>
-        <div class="input-wrapper">
-          <ion-icon name="person-outline" class="input-wrapper__icon"></ion-icon>
+        <div class="u-field">
+          <label for="login-identifier">Correo o usuario</label>
           <input
-            class="native-input"
-            type="email"
+            id="login-identifier"
+            name="identifier"
+            class="u-input"
+            type="text"
             [(ngModel)]="identifier"
-            placeholder="usuario@ejemplo.com"
-            autocomplete="email"
-            inputmode="email"
+            placeholder="usuario@utzac.edu.mx"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
           />
         </div>
-      </div>
 
-      <div class="field-group">
-        <label class="field-group__label">Contraseña</label>
-        <div class="input-wrapper">
-          <ion-icon name="lock-closed-outline" class="input-wrapper__icon"></ion-icon>
-          <input
-            class="native-input"
-            [type]="showPassword ? 'text' : 'password'"
-            [(ngModel)]="password"
-            placeholder="••••••••"
-            autocomplete="current-password"
-            (keyup.enter)="login()"
-          />
-          <button class="input-wrapper__toggle" type="button" (click)="togglePassword()">
-            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
-          </button>
+        <div class="u-field">
+          <label for="login-password">Contraseña</label>
+          <div class="login__pass">
+            <input
+              id="login-password"
+              name="password"
+              class="u-input"
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="password"
+              placeholder="Tu contraseña"
+              autocomplete="current-password"
+            />
+            <button type="button" (click)="togglePassword()"
+                    [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <ion-button
-        expand="block"
-        class="btn-primary-action login-btn"
-        (click)="login()"
-        [disabled]="isLoading"
-      >
-        <ion-spinner name="crescent" *ngIf="isLoading" slot="start"></ion-spinner>
-        {{ isLoading ? 'Iniciando...' : 'Iniciar sesión' }}
-      </ion-button>
+        <ion-button type="submit" expand="block" size="large" [disabled]="isLoading">
+          <ion-spinner name="crescent" *ngIf="isLoading" slot="start"></ion-spinner>
+          {{ isLoading ? 'Entrando…' : 'Entrar' }}
+        </ion-button>
 
-    </div>
+        <div class="login__theme">
+          <span>Tema</span>
+          <app-theme-switch></app-theme-switch>
+        </div>
+      </form>
+    </section>
 
   </div>
-
 </ion-content>
